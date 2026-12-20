@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: "Chakra Petch", "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --bg-canvas: #0f1923;
+  --bg-panel: #16222f;
+  --bg-elevated: #1b2938;
+  --border-hud: rgba(236, 232, 225, 0.13);
+  --val-crimson: #ff4655;
+  --c9-cyan: #00aeef;
+  --val-ivory: #ece8e1;
+  --val-slate: #8b97a4;
+  --val-teal: #14b8a6;
+  --val-amber: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--val-ivory);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-chamfer {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.hud-chamfer-sm {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+.hud-grid-bg {
+  background-image:
+    linear-gradient(rgba(236, 232, 225, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 232, 225, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f1923 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-card {
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f1923 !important;
+    break-inside: avoid;
+  }
+}
