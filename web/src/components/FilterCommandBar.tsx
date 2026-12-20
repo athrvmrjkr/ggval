@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { Crosshair, Printer, RotateCcw, ShieldAlert } from "lucide-react";
-import { AGENT_ROLES, CATEGORY_STYLE } from "@/lib/maps";
+import { Printer, RotateCcw, ShieldAlert, SlidersHorizontal } from "lucide-react";
+import { CATEGORY_STYLE, formatAgentName, getAgentIconUrl } from "@/lib/assets";
 import type { CatalogMatch, FilterState, GameMeta } from "@/lib/types";
 
 interface FilterCommandBarProps {
@@ -16,6 +16,7 @@ interface FilterCommandBarProps {
   abilitiesForAgent: { id: string; name: string; category: string }[];
   catalogMatches: CatalogMatch[];
   onPrintBrief: () => void;
+  showUtilityControls?: boolean;
 }
 
 export function FilterCommandBar({
@@ -29,7 +30,10 @@ export function FilterCommandBar({
   abilitiesForAgent,
   catalogMatches,
   onPrintBrief,
+  showUtilityControls = true,
 }: FilterCommandBarProps) {
+  const [showMore, setShowMore] = React.useState(false);
+
   const years = React.useMemo(
     () => Array.from(new Set(gamesMeta.map((g) => g.year).filter(Boolean))).sort(),
     [gamesMeta]
@@ -42,7 +46,6 @@ export function FilterCommandBar({
     () => Array.from(new Set(gamesMeta.map((g) => g.map).filter(Boolean))).sort(),
     [gamesMeta]
   );
-
   const deepMatches = React.useMemo(
     () => catalogMatches.filter((m) => m.deepIndexed),
     [catalogMatches]
@@ -50,9 +53,7 @@ export function FilterCommandBar({
 
   const setField = <K extends keyof FilterState>(key: K, val: FilterState[K]) => {
     const next = { ...filters, [key]: val };
-    if (key === "agent") {
-      next.abilityId = "all";
-    }
+    if (key === "agent") next.abilityId = "all";
     if (key === "team") {
       next.player = "all";
       next.selfScoutMode = String(val).toLowerCase().includes("cloud9");
@@ -61,10 +62,26 @@ export function FilterCommandBar({
   };
 
   return (
-    <section className="no-print bg-[#16222F]/95 border border-[rgba(236,232,225,0.14)] p-4 space-y-3 hud-chamfer">
-      {/* Row 1: Primary Team / Self-Scout Mode / Export Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="no-print bg-[#16222F]/90 border border-[rgba(236,232,225,0.12)] rounded-sm p-3.5 space-y-3">
+      {/* Clean Single-Row Primary Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
+          {/* Team */}
+          <select
+            aria-label="Team"
+            value={filters.team}
+            onChange={(e) => setField("team", e.target.value)}
+            className="bg-[#0F1923] border border-[rgba(236,232,225,0.18)] text-[#ECE8E1] text-xs px-3 py-1.5 rounded-sm font-medium"
+          >
+            <option value="all">All Teams</option>
+            {teams.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+
+          {/* Self-Scout Toggle */}
           <button
             type="button"
             onClick={() =>
@@ -75,41 +92,72 @@ export function FilterCommandBar({
                 player: "all",
               })
             }
-            className={`px-3 py-1.5 text-xs font-display uppercase tracking-wider border transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-2.5 py-1.5 text-xs font-display uppercase tracking-wider rounded-sm border flex items-center gap-1.5 cursor-pointer transition ${
               filters.selfScoutMode
                 ? "bg-[#00AEEF]/20 border-[#00AEEF] text-[#00AEEF]"
-                : "bg-[#0F1923] border-[rgba(236,232,225,0.18)] text-[#8B97A4] hover:text-[#ECE8E1]"
+                : "bg-[#0F1923] border-[rgba(236,232,225,0.16)] text-[#8B97A4] hover:text-[#ECE8E1]"
             }`}
           >
             <ShieldAlert className="w-3.5 h-3.5" />
-            Cloud9 Self-Scout: {filters.selfScoutMode ? "ON" : "OFF"}
+            Self-Scout
           </button>
 
-          {filters.selfScoutMode && (
-            <div className="flex items-center gap-1 bg-[#0F1923] p-0.5 border border-[#00AEEF]/40">
-              {["Cloud9", "Cloud9 GC"].map((c9) => (
-                <button
-                  key={c9}
-                  type="button"
-                  onClick={() => setField("team", c9)}
-                  className={`px-2.5 py-1 text-[11px] font-display uppercase tracking-wider cursor-pointer transition ${
-                    filters.team === c9
-                      ? "bg-[#00AEEF] text-[#0F1923] font-bold"
-                      : "text-[#8B97A4] hover:text-[#ECE8E1]"
-                  }`}
-                >
-                  {c9}
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Map */}
+          <select
+            aria-label="Map"
+            value={filters.map}
+            onChange={(e) => setField("map", e.target.value)}
+            className="bg-[#0F1923] border border-[rgba(236,232,225,0.18)] text-[#ECE8E1] text-xs px-3 py-1.5 rounded-sm font-medium uppercase"
+          >
+            <option value="all">Auto Best Map</option>
+            {maps.map((m) => (
+              <option key={m} value={m}>
+                {m.toUpperCase()}
+              </option>
+            ))}
+          </select>
+
+          {/* Side Pills */}
+          <div className="flex items-center bg-[#0F1923] border border-[rgba(236,232,225,0.15)] rounded-sm p-0.5">
+            {[
+              { value: "defender", label: "Defense" },
+              { value: "attacker", label: "Attack" },
+              { value: "all", label: "Both" },
+            ].map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                onClick={() => setField("side", s.value)}
+                className={`px-2.5 py-1 text-xs font-display uppercase cursor-pointer transition ${
+                  filters.side === s.value
+                    ? "bg-[#FF4655] text-[#ECE8E1] font-bold"
+                    : "text-[#8B97A4] hover:text-[#ECE8E1]"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowMore((v) => !v)}
+            className={`px-2.5 py-1.5 text-xs rounded-sm border flex items-center gap-1.5 cursor-pointer ${
+              showMore
+                ? "bg-[#ECE8E1]/10 border-[#ECE8E1]/40 text-[#ECE8E1]"
+                : "bg-[#0F1923] border-[rgba(236,232,225,0.15)] text-[#8B97A4] hover:text-[#ECE8E1]"
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            More Filters
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onReset}
-            className="px-2.5 py-1.5 text-xs font-mono-num bg-[#0F1923] border border-[rgba(236,232,225,0.15)] text-[#8B97A4] hover:text-[#ECE8E1] flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 py-1.5 text-xs bg-[#0F1923] border border-[rgba(236,232,225,0.15)] text-[#8B97A4] hover:text-[#ECE8E1] rounded-sm flex items-center gap-1 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
@@ -117,221 +165,176 @@ export function FilterCommandBar({
           <button
             type="button"
             onClick={onPrintBrief}
-            className="px-3 py-1.5 text-xs font-display uppercase tracking-wider bg-[#FF4655] hover:bg-[#ff5a67] text-[#ECE8E1] font-bold flex items-center gap-1.5 cursor-pointer hud-chamfer-sm"
+            className="px-3 py-1.5 text-xs font-display uppercase tracking-wider bg-[#FF4655] hover:bg-[#ff5b68] text-[#ECE8E1] font-bold rounded-sm flex items-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            Export Coach Brief (PDF)
+            Coach Brief PDF
           </button>
         </div>
       </div>
 
-      {/* Row 2: Multi-Dimensional Filter Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-2">
-        <SelectFilter
-          label="Year"
-          value={filters.year}
-          onChange={(v) => setField("year", v)}
-          options={years.map((y) => ({ value: y, label: y }))}
-          allLabel="All Years"
-        />
-        <SelectFilter
-          label="Tournament"
-          value={filters.tournament}
-          onChange={(v) => setField("tournament", v)}
-          options={tournaments.map((t) => ({ value: t, label: t }))}
-          allLabel="All Events"
-        />
-        <SelectFilter
-          label="Team"
-          value={filters.team}
-          onChange={(v) => setField("team", v)}
-          options={teams.map((t) => ({ value: t, label: t }))}
-          allLabel="All Teams"
-        />
-        <SelectFilter
-          label="Match"
-          value={filters.seriesId}
-          onChange={(v) => setField("seriesId", v)}
-          options={deepMatches.map((m) => ({
-            value: m.seriesId,
-            label: `${m.teams} (${m.scheduledStart.slice(0, 10)})`,
-          }))}
-          allLabel="All 42 Indexed"
-        />
-        <SelectFilter
-          label="Map"
-          value={filters.map}
-          onChange={(v) => setField("map", v)}
-          options={maps.map((m) => ({ value: m, label: m.toUpperCase() }))}
-          allLabel="All Maps"
-        />
-        <SelectFilter
-          label="Player"
-          value={filters.player}
-          onChange={(v) => setField("player", v)}
-          options={players.map((p) => ({ value: p, label: p }))}
-          allLabel="All Players"
-        />
-        <SelectFilter
-          label="Side"
-          value={filters.side}
-          onChange={(v) => setField("side", v)}
-          options={[
-            { value: "defender", label: "Defender" },
-            { value: "attacker", label: "Attacker" },
-          ]}
-          allLabel="Both Sides"
-        />
-        <SelectFilter
-          label="Time Window"
-          value={filters.timeWindow}
-          onChange={(v) => setField("timeWindow", v)}
-          options={[
-            { value: "0-20s", label: "0–20s (Early)" },
-            { value: "20-40s", label: "20–40s (Mid)" },
-            { value: "40-70s", label: "40–70s (Exec)" },
-            { value: "70s+", label: "70s+ (Post)" },
-          ]}
-          allLabel="Full Round"
-        />
-        <SelectFilter
-          label="Weapon"
-          value={filters.weapon}
-          onChange={(v) => setField("weapon", v)}
-          options={[
-            { value: "operator", label: "Operator" },
-            { value: "odin", label: "Odin" },
-            { value: "outlaw", label: "Outlaw" },
-          ]}
-          allLabel="All Heavy/Sniper"
-        />
-      </div>
-
-      {/* Row 3: lineupsvalorant.com-inspired Agent Icon Strip + Ability Category Pills */}
-      <div className="pt-2 border-t border-[rgba(236,232,225,0.09)] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          <span className="text-[10px] font-display uppercase tracking-widest text-[#8B97A4] mr-1 shrink-0">
-            AGENT
-          </span>
-          <button
-            type="button"
-            onClick={() => setField("agent", "all")}
-            className={`px-2.5 py-1 text-[11px] font-display uppercase tracking-wider border shrink-0 cursor-pointer ${
-              filters.agent === "all"
-                ? "bg-[#ECE8E1] text-[#0F1923] border-[#ECE8E1] font-bold"
-                : "bg-[#0F1923] text-[#8B97A4] border-[rgba(236,232,225,0.14)] hover:text-[#ECE8E1]"
-            }`}
+      {/* Collapsible Secondary Filters (keeps main screen clean!) */}
+      {showMore && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2 border-t border-[rgba(236,232,225,0.08)]">
+          <select
+            aria-label="Year"
+            value={filters.year}
+            onChange={(e) => setField("year", e.target.value)}
+            className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2.5 py-1.5 rounded-sm text-[#ECE8E1]"
           >
-            ALL
-          </button>
-          {agents.map((ag) => {
-            const meta = AGENT_ROLES[ag] ?? { short: ag.slice(0, 3).toUpperCase(), color: "#8B97A4" };
-            const active = filters.agent === ag;
-            return (
-              <button
-                key={ag}
-                type="button"
-                onClick={() => setField("agent", active ? "all" : ag)}
-                title={ag.toUpperCase()}
-                className={`px-2 py-1 text-[11px] font-mono-num uppercase border shrink-0 transition cursor-pointer flex items-center gap-1 ${
-                  active
-                    ? "bg-[#FF4655]/25 border-[#FF4655] text-[#ECE8E1] font-bold"
-                    : "bg-[#0F1923] border-[rgba(236,232,225,0.12)] text-[#8B97A4] hover:text-[#ECE8E1]"
-                }`}
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: meta.color }}
-                />
-                {meta.short}
-              </button>
-            );
-          })}
+            <option value="all">All Years</option>
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y} Season
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Tournament"
+            value={filters.tournament}
+            onChange={(e) => setField("tournament", e.target.value)}
+            className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2.5 py-1.5 rounded-sm text-[#ECE8E1]"
+          >
+            <option value="all">All Tournaments</option>
+            {tournaments.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Match"
+            value={filters.seriesId}
+            onChange={(e) => setField("seriesId", e.target.value)}
+            className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2.5 py-1.5 rounded-sm text-[#ECE8E1]"
+          >
+            <option value="all">All Indexed Matches</option>
+            {deepMatches.map((m) => (
+              <option key={m.seriesId} value={m.seriesId}>
+                {m.teams} ({m.scheduledStart.slice(0, 10)})
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Player"
+            value={filters.player}
+            onChange={(e) => setField("player", e.target.value)}
+            className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2.5 py-1.5 rounded-sm text-[#ECE8E1]"
+          >
+            <option value="all">All Players</option>
+            {players.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Time Window"
+            value={filters.timeWindow}
+            onChange={(e) => setField("timeWindow", e.target.value)}
+            className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2.5 py-1.5 rounded-sm text-[#ECE8E1]"
+          >
+            <option value="all">Full Round</option>
+            <option value="0-20s">0–20s (Early)</option>
+            <option value="20-40s">20–40s (Mid)</option>
+            <option value="40-70s">40–70s (Exec)</option>
+            <option value="70s+">70s+ (Post-Plant)</option>
+          </select>
+
+          <select
+            aria-label="Weapon"
+            value={filters.weapon}
+            onChange={(e) => setField("weapon", e.target.value)}
+            className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2.5 py-1.5 rounded-sm text-[#ECE8E1]"
+          >
+            <option value="operator">Operator</option>
+            <option value="odin">Odin</option>
+            <option value="outlaw">Outlaw</option>
+            <option value="all">All Op / Odin / Outlaw</option>
+          </select>
         </div>
+      )}
 
-        {/* Ability Category & Specific Ability Selector */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setField("category", "all")}
-            className={`px-2 py-1 text-[11px] font-display uppercase tracking-wider border cursor-pointer ${
-              filters.category === "all"
-                ? "bg-[#ECE8E1]/15 border-[#ECE8E1]/50 text-[#ECE8E1]"
-                : "bg-[#0F1923] border-[rgba(236,232,225,0.12)] text-[#8B97A4]"
-            }`}
-          >
-            All Util
-          </button>
-          {Object.entries(CATEGORY_STYLE).map(([catKey, st]) => {
-            const active = filters.category === catKey;
-            return (
-              <button
-                key={catKey}
-                type="button"
-                onClick={() => setField("category", active ? "all" : catKey)}
-                style={{
-                  borderColor: active ? st.color : "rgba(236,232,225,0.12)",
-                  backgroundColor: active ? st.bg : "#0F1923",
-                  color: active ? st.color : "#8B97A4",
-                }}
-                className="px-2 py-1 text-[11px] font-display uppercase tracking-wider border cursor-pointer transition"
-              >
-                {st.label}
-              </button>
-            );
-          })}
-          {abilitiesForAgent.length > 0 && (
-            <select
-              aria-label="Specific Ability"
-              value={filters.abilityId}
-              onChange={(e) => setField("abilityId", e.target.value)}
-              className="bg-[#0F1923] border border-[#00AEEF]/50 text-[#00AEEF] text-xs px-2 py-1 font-mono-num"
+      {/* Real Agent Face Portrait Strip + Clean Category Pills */}
+      {showUtilityControls && (
+        <div className="pt-2 border-t border-[rgba(236,232,225,0.08)] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
+            <button
+              type="button"
+              onClick={() => setField("agent", "all")}
+              className={`px-2.5 h-8 text-[11px] font-display uppercase rounded-full border shrink-0 cursor-pointer ${
+                filters.agent === "all"
+                  ? "bg-[#ECE8E1] text-[#0F1923] border-[#ECE8E1] font-bold"
+                  : "bg-[#0F1923] text-[#8B97A4] border-[rgba(236,232,225,0.15)] hover:text-[#ECE8E1]"
+              }`}
             >
-              <option value="all">All Abilities ({abilitiesForAgent.length})</option>
-              {abilitiesForAgent.map((ab) => (
-                <option key={ab.id} value={ab.id}>
-                  {ab.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
+              All Agents
+            </button>
+            {agents.map((ag) => {
+              const active = filters.agent === ag;
+              return (
+                <button
+                  key={ag}
+                  type="button"
+                  onClick={() => setField("agent", active ? "all" : ag)}
+                  title={formatAgentName(ag)}
+                  className={`relative w-8 h-8 rounded-full border-2 shrink-0 transition cursor-pointer overflow-hidden ${
+                    active
+                      ? "border-[#FF4655] ring-2 ring-[#FF4655]/40 scale-110"
+                      : "border-[rgba(236,232,225,0.18)] opacity-75 hover:opacity-100"
+                  }`}
+                >
+                  <img
+                    src={getAgentIconUrl(ag)}
+                    alt={ag}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              );
+            })}
+          </div>
 
-function SelectFilter({
-  label,
-  value,
-  onChange,
-  options,
-  allLabel,
-}: {
-  label: string;
-  value: string;
-  onChange: (val: string) => void;
-  options: { value: string; label: string }[];
-  allLabel: string;
-}) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="text-[10px] font-display uppercase tracking-widest text-[#8B97A4] flex items-center gap-1">
-        <Crosshair className="w-2.5 h-2.5 text-[#FF4655]" />
-        {label}
-      </span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-[#ECE8E1] text-xs px-2 py-1.5 focus:outline-none focus:border-[#00AEEF]"
-      >
-        <option value="all">{allLabel}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {Object.entries(CATEGORY_STYLE).map(([catKey, st]) => {
+              const active = filters.category === catKey;
+              return (
+                <button
+                  key={catKey}
+                  type="button"
+                  onClick={() => setField("category", active ? "all" : catKey)}
+                  style={{
+                    borderColor: active ? st.color : "rgba(236,232,225,0.12)",
+                    backgroundColor: active ? st.bg : "#0F1923",
+                    color: active ? st.color : "#8B97A4",
+                  }}
+                  className="px-2.5 py-1 text-[11px] font-display uppercase rounded-sm border cursor-pointer transition"
+                >
+                  {st.short}
+                </button>
+              );
+            })}
+            {abilitiesForAgent.length > 0 && (
+              <select
+                aria-label="Specific Ability"
+                value={filters.abilityId}
+                onChange={(e) => setField("abilityId", e.target.value)}
+                className="bg-[#0F1923] border border-[#00AEEF]/40 text-[#00AEEF] text-xs px-2 py-1 rounded-sm"
+              >
+                <option value="all">All Abilities</option>
+                {abilitiesForAgent.map((ab) => (
+                  <option key={ab.id} value={ab.id}>
+                    {ab.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

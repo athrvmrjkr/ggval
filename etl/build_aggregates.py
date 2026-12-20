@@ -166,6 +166,8 @@ def _process_one_series(
     util: list[dict[str, Any]] = []
     wpns: list[dict[str, Any]] = []
     denoms: list[dict[str, Any]] = []
+    t_stats: list[dict[str, Any]] = []
+    p_stats: list[dict[str, Any]] = []
     demo_replay = None
 
     for pg in parsed_games:
@@ -173,6 +175,8 @@ def _process_one_series(
         util.extend(sc["utilityEvents"])
         wpns.extend(sc["weaponRecords"])
         denoms.extend(sc["roundDenominators"])
+        t_stats.extend(sc["teamStats"])
+        p_stats.extend(sc["playerStats"])
         if demo_replay is None and pg.rounds:
             # Prefer a round with bomb plant or >6 abilities for rich demo
             best_rnd = max(
@@ -188,6 +192,8 @@ def _process_one_series(
         "utilityEvents": util,
         "weaponRecords": wpns,
         "roundDenominators": denoms,
+        "teamStats": t_stats,
+        "playerStats": p_stats,
         "demoReplay": demo_replay,
     }
 
@@ -232,6 +238,8 @@ def main() -> None:
     raw_util: list[dict[str, Any]] = []
     all_weapons: list[dict[str, Any]] = []
     all_denoms: list[dict[str, Any]] = []
+    all_team_stats: list[dict[str, Any]] = []
+    all_player_stats: list[dict[str, Any]] = []
     demo_replays: list[dict[str, Any]] = []
     processed_ids: list[str] = []
 
@@ -248,6 +256,8 @@ def main() -> None:
                 raw_util.extend(res["utilityEvents"])
                 all_weapons.extend(res["weaponRecords"])
                 all_denoms.extend(res["roundDenominators"])
+                all_team_stats.extend(res["teamStats"])
+                all_player_stats.extend(res["playerStats"])
                 if res["demoReplay"] and ("Cloud9" in next((r["teams"] for r in targets if r["series_id"] == sid), "")):
                     if len(demo_replays) < 3:
                         demo_replays.append(res["demoReplay"])
@@ -293,10 +303,14 @@ def main() -> None:
             "utilityClusterCount": len(clusters),
             "weaponRecordCount": len(all_weapons),
             "antiStratCount": len(antistrats),
+            "teamStatCount": len(all_team_stats),
+            "playerStatCount": len(all_player_stats),
         },
         "gamesMeta": games_meta,
         "roundDenominators": all_denoms,
         "weaponRecords": all_weapons,
+        "teamStats": all_team_stats,
+        "playerStats": all_player_stats,
         "antiStrats": antistrats,
     }
     (out_dir / "scouting_summary.json").write_text(

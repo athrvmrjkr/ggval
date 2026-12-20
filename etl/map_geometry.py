@@ -1,11 +1,16 @@
-"""Map bounds, coordinate normalization, aim-ray projection, and callout zones."""
+"""Official VALORANT minimap projection, aim-ray projection, and nearest callout lookup."""
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
-# Verified directly against GRID `map.bounds` across all 13 maps in the dataset.
+_TRANSFORMS_PATH = Path(__file__).with_name("valorant_map_transforms.json")
+
+# Fallback bounds when a map isn't in valorant_map_transforms.json
 MAP_BOUNDS: dict[str, dict[str, dict[str, float]]] = {
     "abyss": {"min": {"x": -6000.0, "y": -6800.0}, "max": {"x": 6000.0, "y": 5800.0}},
     "ascent": {"min": {"x": -4850.0, "y": -11100.0}, "max": {"x": 7550.0, "y": 2200.0}},
@@ -22,13 +27,18 @@ MAP_BOUNDS: dict[str, dict[str, dict[str, float]]] = {
     "sunset": {"min": {"x": -6000.0, "y": -5800.0}, "max": {"x": 6450.0, "y": 6000.0}},
 }
 
-THREE_SITE_MAPS = frozenset({"haven", "lotus"})
-
 
 @dataclass(frozen=True)
 class NormalizedPoint:
     nx: float
     ny: float
+
+
+@lru_cache(maxsize=1)
+def load_map_transforms() -> dict[str, dict]:
+    if _TRANSFORMS_PATH.exists():
+        return json.loads(_TRANSFORMS_PATH.read_text(encoding="utf-8"))
+    return {}
 
 
 def clamp01(val: float) -> float:
@@ -41,8 +51,20 @@ def normalize_point(
     y: float,
     bounds_override: dict[str, dict[str, float]] | None = None,
 ) -> NormalizedPoint:
-    """Convert raw GRID cm coordinates into [0, 1] tactical map coordinates."""
+    """Convert raw GRID/UE4 cm coordinates into [0, 1] minimap PNG coordinates.
+
+    Uses Riot's official minimap projection:
+      nx = y * xMultiplier + xScalarToAdd
+      ny = x * yMultiplier + yScalarToAdd
+    """
     key = map_name.strip().lower()
+    transforms = load_map_transforms()
+    tr = transforms.get(key)
+    if tr and tr.get("xMultiplier") and tr.get("yMultiplier"):
+        nx = y * float(tr["xMultiplier"]) + float(tr["xScalarToAdd"])
+        ny = x * float(tr["yMultiplier"]) + float(tr["yScalarToAdd"])
+        return NormalizedPoint(nx=round(clamp01(nx), 4), ny=round(clamp01(ny), 4))
+
     bounds = bounds_override or MAP_BOUNDS.get(key)
     if not bounds:
         return NormalizedPoint(0.5, 0.5)
@@ -80,57 +102,27 @@ def project_aim_point(
 
 
 def infer_callout_zone(map_name: str, nx: float, ny: float) -> str:
-    """Map normalized coordinates to a human-readable tactical callout zone.
+    """Find the nearest official VALORANT callout name on the minimap."""
+    key = map_name.strip().lower()
+    tr = load_map_transforms().get(key)
+    callouts = (tr or {}).get("callouts") or []
+    if callouts:
+        best_label = callouts[0]["label"]
+        best_d2 = float("inf")
+        for c in callouts:
+            dx = nx - float(c["nx"])
+            dy = ny - float(c["ny"])
+            d2 = dx * dx + dy * dy
+            if d2 < best_d2:
+                best_d2 = d2
+                best_label = c["label"]
+        return best_label
 
-    Uses standard VALORANT tactical grid semantics (Defender side top, Attacker side bottom)
-    with 3-site awareness for Haven and Lotus.
-    """
-    m = map_name.strip().lower()
-    if m == "fracture":
-        # Fracture has defenders centered and attackers on north/south flanks
-        if 0.34 <= nx <= 0.66 and 0.34 <= ny <= 0.66:
-            return "Defender Core / Mid"
-        if nx < 0.34:
-            return "B Site / Dish-Arcade" if ny < 0.5 else "B Main / Tree"
-        if nx > 0.66:
-            return "A Site / Drop" if ny < 0.5 else "A Main / Sands"
-        return "North Spawn" if ny < 0.34 else "South Spawn"
-
-    if ny < 0.22:
-        if nx < 0.32:
-            return "B Back / CT Link"
-        if nx > 0.68:
-            return "A Heaven / CT Link"
-        return "Defender Spawn"
-
-    if ny > 0.78:
-        return "Attacker Spawn / Lobby"
-
-    if m in THREE_SITE_MAPS:
-        if nx < 0.30:
-            return "C Site" if ny < 0.48 else "C Long / Lobby"
-        if nx < 0.56:
-            return "B Site" if ny < 0.50 else "Mid / Link"
-        if nx < 0.72:
-            return "A Link / Tree" if ny < 0.50 else "A Lobby"
-        return "A Site" if ny < 0.48 else "A Main"
-
-    # Standard 2-site maps (Ascent, Bind, Split, Icebox, Breeze, Pearl, Sunset, Abyss, Corrode)
-    if nx < 0.34:
-        if ny < 0.45:
-            return "B Site"
-        if ny < 0.64:
-            return "B Main / Choke"
-        return "B Lobby"
-    if nx > 0.66:
-        if ny < 0.45:
-            return "A Site"
-        if ny < 0.64:
-            return "A Main / Choke"
-        return "A Lobby"
-    if ny < 0.44:
-        return "Mid / Market-Link"
-    return "Mid / Courtyard"
+    if nx < 0.35:
+        return "Defender Side"
+    if nx > 0.65:
+        return "Attacker Side"
+    return "Mid"
 
 
 def classify_time_bucket(elapsed_s: float) -> str:
@@ -144,11 +136,29 @@ def classify_time_bucket(elapsed_s: float) -> str:
     return "70s+"
 
 
-def classify_posture(side: str, ny: float) -> str:
-    """Classify Operator/sniper posture based on map depth and side."""
+def classify_posture(side: str, nx: float, ny: float = 0.5, map_name: str = "") -> str:
+    """Classify Operator/sniper posture relative to official spawn anchors."""
+    key = map_name.strip().lower()
+    tr = load_map_transforms().get(key)
+    callouts = (tr or {}).get("callouts") or []
+
+    def_pt = next((c for c in callouts if "defender" in c["label"].lower() and "spawn" in c["label"].lower()), None)
+    atk_pt = next((c for c in callouts if "attacker" in c["label"].lower() and "spawn" in c["label"].lower()), None)
+
+    if def_pt and atk_pt:
+        dx = float(atk_pt["nx"]) - float(def_pt["nx"])
+        dy = float(atk_pt["ny"]) - float(def_pt["ny"])
+        len2 = dx * dx + dy * dy
+        if len2 > 1e-6:
+            # 0.0 = Defender Spawn, 1.0 = Attacker Spawn
+            depth = ((nx - float(def_pt["nx"])) * dx + (ny - float(def_pt["ny"])) * dy) / len2
+            s = side.lower()
+            if s == "defender":
+                return "Aggressive Forward" if depth >= 0.40 else "Passive Anchor"
+            return "Aggressive Forward" if depth <= 0.60 else "Passive Hold"
+
+    # Generic fallback when spawn callouts absent
     s = side.lower()
     if s == "defender":
-        # Closer to attacker half (higher ny) early = aggressive forward angle
-        return "Aggressive Forward" if ny >= 0.42 else "Passive Anchor"
-    # Attacker: pushing past mid into defender half (lower ny) = aggressive forward
-    return "Aggressive Forward" if ny <= 0.48 else "Passive Hold"
+        return "Aggressive Forward" if nx >= 0.48 else "Passive Anchor"
+    return "Aggressive Forward" if nx <= 0.52 else "Passive Hold"

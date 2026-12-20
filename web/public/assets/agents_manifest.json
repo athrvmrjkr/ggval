@@ -1,0 +1,182 @@
+{
+  "gekko": {
+    "displayName": "Gekko",
+    "slug": "gekko",
+    "role": "Initiator",
+    "icon": "/assets/agents/gekko.png"
+  },
+  "fade": {
+    "displayName": "Fade",
+    "slug": "fade",
+    "role": "Initiator",
+    "icon": "/assets/agents/fade.png"
+  },
+  "breach": {
+    "displayName": "Breach",
+    "slug": "breach",
+    "role": "Initiator",
+    "icon": "/assets/agents/breach.png"
+  },
+  "deadlock": {
+    "displayName": "Deadlock",
+    "slug": "deadlock",
+    "role": "Sentinel",
+    "icon": "/assets/agents/deadlock.png"
+  },
+  "tejo": {
+    "displayName": "Tejo",
+    "slug": "tejo",
+    "role": "Initiator",
+    "icon": "/assets/agents/tejo.png"
+  },
+  "raze": {
+    "displayName": "Raze",
+    "slug": "raze",
+    "role": "Duelist",
+    "icon": "/assets/agents/raze.png"
+  },
+  "chamber": {
+    "displayName": "Chamber",
+    "slug": "chamber",
+    "role": "Sentinel",
+    "icon": "/assets/agents/chamber.png"
+  },
+  "kay/o": {
+    "displayName": "KAY/O",
+    "slug": "kayo",
+    "role": "Initiator",
+    "icon": "/assets/agents/kayo.png"
+  },
+  "skye": {
+    "displayName": "Skye",
+    "slug": "skye",
+    "role": "Initiator",
+    "icon": "/assets/agents/skye.png"
+  },
+  "cypher": {
+    "displayName": "Cypher",
+    "slug": "cypher",
+    "role": "Sentinel",
+    "icon": "/assets/agents/cypher.png"
+  },
+  "sova": {
+    "displayName": "Sova",
+    "slug": "sova",
+    "role": "Initiator",
+    "icon": "/assets/agents/sova.png"
+  },
+  "miks": {
+    "displayName": "Miks",
+    "slug": "miks",
+    "role": "Controller",
+    "icon": "/assets/agents/miks.png"
+  },
+  "killjoy": {
+    "displayName": "Killjoy",
+    "slug": "killjoy",
+    "role": "Sentinel",
+    "icon": "/assets/agents/killjoy.png"
+  },
+  "harbor": {
+    "displayName": "Harbor",
+    "slug": "harbor",
+    "role": "Controller",
+    "icon": "/assets/agents/harbor.png"
+  },
+  "vyse": {
+    "displayName": "Vyse",
+    "slug": "vyse",
+    "role": "Sentinel",
+    "icon": "/assets/agents/vyse.png"
+  },
+  "viper": {
+    "displayName": "Viper",
+    "slug": "viper",
+    "role": "Controller",
+    "icon": "/assets/agents/viper.png"
+  },
+  "hush": {
+    "displayName": "Hush",
+    "slug": "hush",
+    "role": "Duelist",
+    "icon": "/assets/agents/hush.png"
+  },
+  "phoenix": {
+    "displayName": "Phoenix",
+    "slug": "phoenix",
+    "role": "Duelist",
+    "icon": "/assets/agents/phoenix.png"
+  },
+  "veto": {
+    "displayName": "Veto",
+    "slug": "veto",
+    "role": "Sentinel",
+    "icon": "/assets/agents/veto.png"
+  },
+  "astra": {
+    "displayName": "Astra",
+    "slug": "astra",
+    "role": "Controller",
+    "icon": "/assets/agents/astra.png"
+  },
+  "brimstone": {
+    "displayName": "Brimstone",
+    "slug": "brimstone",
+    "role": "Controller",
+    "icon": "/assets/agents/brimstone.png"
+  },
+  "iso": {
+    "displayName": "Iso",
+    "slug": "iso",
+    "role": "Duelist",
+    "icon": "/assets/agents/iso.png"
+  },
+  "clove": {
+    "displayName": "Clove",
+    "slug": "clove",
+    "role": "Controller",
+    "icon": "/assets/agents/clove.png"
+  },
+  "neon": {
+    "displayName": "Neon",
+    "slug": "neon",
+    "role": "Duelist",
+    "icon": "/assets/agents/neon.png"
+  },
+  "yoru": {
+    "displayName": "Yoru",
+    "slug": "yoru",
+    "role": "Duelist",
+    "icon": "/assets/agents/yoru.png"
+  },
+  "waylay": {
+    "displayName": "Waylay",
+    "slug": "waylay",
+    "role": "Duelist",
+    "icon": "/assets/agents/waylay.png"
+  },
+  "sage": {
+    "displayName": "Sage",
+    "slug": "sage",
+    "role": "Sentinel",
+    "icon": "/assets/agents/sage.png"
+  },
+  "reyna": {
+    "displayName": "Reyna",
+    "slug": "reyna",
+    "role": "Duelist",
+    "icon": "/assets/agents/reyna.png"
+  },
+  "omen": {
+    "displayName": "Omen",
+    "slug": "omen",
+    "role": "Controller",
+    "icon": "/assets/agents/omen.png"
+  },
+  "jett": {
+    "displayName": "Jett",
+    "slug": "jett",
+    "role": "Duelist",
+    "icon": "/assets/agents/jett.png"
+  }
+}

@@ -229,6 +229,7 @@ class ParsedGame:
     bounds: dict[str, dict[str, float]] | None
     teams: list[dict[str, Any]] = field(default_factory=list)
     rounds: list[ParsedRound] = field(default_factory=list)
+    final_player_totals: dict[str, dict[str, Any]] = field(default_factory=dict)
     rolled_back: bool = False
 
 
@@ -384,6 +385,27 @@ def parse_series_telemetry(
                             }
                             for t in g.get("teams", [])
                         ]
+                        if ev.get("includesFullState"):
+                            for t in g.get("teams", []):
+                                tid = str(t.get("id") or "")
+                                tname = str(t.get("name") or "")
+                                for p in t.get("players", []):
+                                    pid = str(p.get("id") or "")
+                                    if not pid:
+                                        continue
+                                    char = p.get("character") or {}
+                                    pg.final_player_totals[pid] = {
+                                        "playerId": pid,
+                                        "playerName": str(p.get("name") or pid),
+                                        "teamId": tid,
+                                        "teamName": tname,
+                                        "agent": str(char.get("name") or char.get("id") or "").lower(),
+                                        "kills": int(p.get("kills") or 0),
+                                        "deaths": int(p.get("deaths") or 0),
+                                        "assists": int(p.get("killAssistsGiven") or 0),
+                                        "headshots": int(p.get("headshots") or 0),
+                                        "damageDealt": int(p.get("damageDealt") or 0),
+                                    }
 
             # Identify active game for this event
             current_game_dict: dict[str, Any] | None = None

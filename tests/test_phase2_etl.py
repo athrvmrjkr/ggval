@@ -124,7 +124,7 @@ def _build_synthetic_feed(tmp_path: Path) -> tuple[Path, str, str]:
                             {
                                 "id": "g-valid",
                                 "teams": [
-                                    {"id": "t1", "players": [{"id": "p1", "position": {"x": 5200.0, "y": -5200.0}}]}
+                                    {"id": "t1", "players": [{"id": "p1", "position": {"x": 5200.0, "y": -3200.0}}]}
                                 ],
                             }
                         ]
@@ -185,7 +185,7 @@ def _build_synthetic_feed(tmp_path: Path) -> tuple[Path, str, str]:
             "grid_event_id": "ab-1",
             "in_grid": True,
             "quality": "gap_exceeded",
-            "frame_before": {"offset_ms": -40, "position": {"x": 5200.0, "y": -5200.0, "z": 0.0}, "view": {"x": 0.0, "y": 1.0, "z": 0.0}},
+            "frame_before": {"offset_ms": -40, "position": {"x": 5200.0, "y": -3200.0, "z": 0.0}, "view": {"x": 0.0, "y": 1.0, "z": 0.0}},
             "frame_after": {"offset_ms": 1400, "position": {"x": 0.0, "y": 0.0, "z": 0.0}, "view": {"x": 0.0, "y": -1.0, "z": 0.0}},
             "interpolated": {"position": {"x": 9999.0, "y": 9999.0, "z": 0.0}, "view": {"x": 1.0, "y": 0.0, "z": 0.0}},
         }
@@ -197,20 +197,20 @@ def _build_synthetic_feed(tmp_path: Path) -> tuple[Path, str, str]:
 
 
 def test_map_geometry_helpers() -> None:
-    pt = normalize_point("ascent", 1350.0, -4450.0)
-    assert 0.45 <= pt.nx <= 0.55
-    assert 0.45 <= pt.ny <= 0.55
+    pt = normalize_point("ascent", 6154.0, -6626.0)
+    assert 0.30 <= pt.nx <= 0.40
+    assert 0.10 <= pt.ny <= 0.20
 
-    proj = project_aim_point("ascent", 1350.0, -4450.0, 1.0, 0.0, 1240.0)
+    proj = project_aim_point("ascent", 6154.0, -6626.0, 0.0, 1.0, 2000.0)
     assert proj.nx > pt.nx
 
-    assert infer_callout_zone("ascent", 0.15, 0.35) == "B Site"
-    assert infer_callout_zone("haven", 0.15, 0.35) == "C Site"
+    assert "A" in infer_callout_zone("ascent", 0.35, 0.14)
+    assert "B" in infer_callout_zone("ascent", 0.285, 0.737)
     assert classify_time_bucket(12.0) == "0-20s"
     assert classify_time_bucket(28.0) == "20-40s"
     assert classify_time_bucket(80.0) == "70s+"
-    assert classify_posture("defender", 0.55) == "Aggressive Forward"
-    assert classify_posture("defender", 0.20) == "Passive Anchor"
+    assert classify_posture("defender", 0.55, 0.50, "ascent") == "Aggressive Forward"
+    assert classify_posture("defender", 0.18, 0.44, "ascent") == "Passive Anchor"
 
 
 def test_replay_engine_and_scouting_etl(tmp_path: Path) -> None:
@@ -231,6 +231,7 @@ def test_replay_engine_and_scouting_etl(tmp_path: Path) -> None:
     assert ab["lowRate"] is True  # dt = 1440ms > 600ms
     # gap_exceeded should use frame_before (offset_ms=-40) not interpolated(9999)
     assert ab["castNx"] < 0.9
+    assert ab["callout"] != ""
 
     timeline = reconstruct_round_timeline(game, rnd)
     assert timeline["durationSec"] == 16

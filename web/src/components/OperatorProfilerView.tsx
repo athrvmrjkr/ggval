@@ -1,14 +1,16 @@
 "use client";
 
 import React from "react";
-import { Crosshair, Timer, TrendingUp } from "lucide-react";
-import { TacticalMapSvg } from "./TacticalMapSvg";
+import { Crosshair, Timer } from "lucide-react";
+import { RealMapCanvas } from "./RealMapCanvas";
+import { formatAgentName, getAgentIconUrl, type MapTransformInfo } from "@/lib/assets";
 import type { FilterState, WeaponRecord } from "@/lib/types";
 
 interface OperatorProfilerViewProps {
   filters: FilterState;
   onSelectMap: (m: string) => void;
   records: WeaponRecord[];
+  mapTransforms: Record<string, MapTransformInfo>;
   totalSampledRounds: number;
 }
 
@@ -16,16 +18,16 @@ export function OperatorProfilerView({
   filters,
   onSelectMap,
   records,
+  mapTransforms,
   totalSampledRounds,
 }: OperatorProfilerViewProps) {
   const [bucket, setBucket] = React.useState<"0-20s" | "20-40s" | "40s+">("0-20s");
+  const [selectedWeapon, setSelectedWeapon] = React.useState<WeaponRecord | null>(null);
 
   const activeMap = React.useMemo(() => {
     if (filters.map !== "all") return filters.map;
     const counts = new Map<string, number>();
-    for (const r of records) {
-      counts.set(r.map, (counts.get(r.map) ?? 0) + 1);
-    }
+    for (const r of records) counts.set(r.map, (counts.get(r.map) ?? 0) + 1);
     let best = "ascent";
     let bestN = -1;
     for (const [m, n] of counts.entries()) {
@@ -47,7 +49,6 @@ export function OperatorProfilerView({
     [records]
   );
 
-  // Player-level sniper ownership & posture summary
   const playerMatrix = React.useMemo(() => {
     const byPlayer = new Map<
       string,
@@ -55,7 +56,7 @@ export function OperatorProfilerView({
         player: string;
         team: string;
         weapon: string;
-        agents: Set<string>;
+        mainAgent: string;
         rounds: number;
         pickups: number;
         aggEarly: number;
@@ -72,7 +73,7 @@ export function OperatorProfilerView({
         player: r.playerName,
         team: r.teamName,
         weapon: r.weapon,
-        agents: new Set<string>(),
+        mainAgent: r.agent,
         rounds: 0,
         pickups: 0,
         aggEarly: 0,
@@ -81,7 +82,6 @@ export function OperatorProfilerView({
         econSum: 0,
         callouts: new Map<string, number>(),
       };
-      cur.agents.add(r.agent.toUpperCase());
       cur.rounds += 1;
       if (r.acquisition === "pickup") cur.pickups += 1;
       if (r.earlyPosture === "Aggressive Forward") cur.aggEarly += 1;
@@ -101,7 +101,6 @@ export function OperatorProfilerView({
           Array.from(p.callouts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "N/A";
         return {
           ...p,
-          agentsText: Array.from(p.agents).join(", "),
           aggPct: Math.round((p.aggEarly / p.rounds) * 100),
           winPct: Math.round((p.wins / p.rounds) * 100),
           avgEcon: Math.round(p.econSum / p.rounds),
@@ -118,21 +117,20 @@ export function OperatorProfilerView({
 
   return (
     <div className="space-y-4">
-      {/* Time-Bucket Scrubber & Map Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#16222F]/70 border border-[rgba(236,232,225,0.12)] px-3 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-display uppercase tracking-widest text-[#8B97A4] mr-1">
-            MAP:
-          </span>
           {(availableMaps.length > 0 ? availableMaps : ["ascent"]).map((m) => (
             <button
               key={m}
               type="button"
-              onClick={() => onSelectMap(m)}
-              className={`px-2.5 py-1 text-[11px] font-display uppercase border cursor-pointer ${
+              onClick={() => {
+                setSelectedWeapon(null);
+                onSelectMap(m);
+              }}
+              className={`px-3 py-1 text-xs font-display uppercase rounded-sm border cursor-pointer ${
                 activeMap === m
                   ? "bg-[#FF4655] border-[#FF4655] text-[#ECE8E1] font-bold"
-                  : "bg-[#0F1923] border-[rgba(236,232,225,0.12)] text-[#8B97A4] hover:text-[#ECE8E1]"
+                  : "bg-[#16222F] border-[rgba(236,232,225,0.12)] text-[#8B97A4] hover:text-[#ECE8E1]"
               }`}
             >
               {m}
@@ -142,18 +140,15 @@ export function OperatorProfilerView({
 
         <div className="flex items-center gap-1.5">
           <Timer className="w-3.5 h-3.5 text-[#00AEEF]" />
-          <span className="text-[10px] font-display uppercase tracking-widest text-[#8B97A4] mr-1">
-            ROUND CLOCK WINDOW:
-          </span>
           {(["0-20s", "20-40s", "40s+"] as const).map((b) => (
             <button
               key={b}
               type="button"
               onClick={() => setBucket(b)}
-              className={`px-2.5 py-1 text-xs font-mono-num border cursor-pointer ${
+              className={`px-2.5 py-1 text-xs font-mono-num rounded-sm border cursor-pointer ${
                 bucket === b
                   ? "bg-[#00AEEF] border-[#00AEEF] text-[#0F1923] font-bold"
-                  : "bg-[#0F1923] border-[rgba(236,232,225,0.15)] text-[#ECE8E1]"
+                  : "bg-[#16222F] border-[rgba(236,232,225,0.14)] text-[#ECE8E1]"
               }`}
             >
               {b}
@@ -162,58 +157,69 @@ export function OperatorProfilerView({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Sniper Positioning Map */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-6 space-y-2">
-          <TacticalMapSvg
+          <RealMapCanvas
             mapName={activeMap}
+            callouts={mapTransforms[activeMap]?.callouts ?? []}
             weaponRecords={mapRecords}
             timeWindow={bucket}
+            selectedWeapon={selectedWeapon}
+            onSelectWeapon={setSelectedWeapon}
             mode="operator"
           />
-          <div className="flex items-center justify-between text-[11px] font-mono-num text-[#8B97A4] px-1">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 bg-[#FF4655] inline-block rotate-45" />
+          <div className="flex items-center justify-between text-xs text-[#8B97A4] px-1">
+            <span>
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#FF4655] mr-1.5" />
               Aggressive Forward ({aggPct}%)
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 bg-[#00AEEF] inline-block rotate-45" />
+            <span>
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#00AEEF] mr-1.5" />
               Passive Anchor ({100 - aggPct}%)
             </span>
           </div>
         </div>
 
-        {/* Player Ownership & Economy Trigger Matrix */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="grid grid-cols-3 gap-2">
-            <StatMini
-              label="Weapon Rounds"
-              value={`${records.length}`}
-              sub={
-                totalSampledRounds > 0
-                  ? `${((records.length / totalSampledRounds) * 100).toFixed(1)}% possession rate`
-                  : "filtered slice"
-              }
-            />
-            <StatMini
-              label={`${bucket} Forward`}
-              value={`${aggPct}%`}
-              sub={`${aggCount}/${mapRecords.length} on ${activeMap.toUpperCase()}`}
-              accent="#FF4655"
-            />
-            <StatMini
-              label="Mid-Round Pickups"
-              value={`${records.filter((r) => r.acquisition === "pickup").length}`}
-              sub="Possession shifts"
-              accent="#00AEEF"
-            />
-          </div>
+          {selectedWeapon && (
+            <div className="bg-[#16222F] border border-[#00AEEF]/40 rounded-sm p-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <img
+                  src={getAgentIconUrl(selectedWeapon.agent)}
+                  alt={selectedWeapon.agent}
+                  className="w-10 h-10 rounded-full border-2 border-[#FF4655]"
+                />
+                <div>
+                  <div className="text-sm font-display uppercase font-bold text-[#ECE8E1]">
+                    {selectedWeapon.playerName} · {selectedWeapon.weapon.toUpperCase()}
+                  </div>
+                  <div className="text-xs text-[#8B97A4]">
+                    {selectedWeapon.matchup} · Round {selectedWeapon.roundNumber} ·{" "}
+                    {selectedWeapon.windows[bucket]?.callout ?? selectedWeapon.earlyCallout}
+                  </div>
+                </div>
+              </div>
+              <div className="text-right font-mono-num text-xs">
+                <div className="text-[#14B8A6] font-bold">
+                  {selectedWeapon.wonRound ? "WON ROUND" : "LOST ROUND"}
+                </div>
+                <div className="text-[#8B97A4]">
+                  {selectedWeapon.kills} kills · ${selectedWeapon.teamEconomyTotal.toLocaleString()}
+                </div>
+              </div>
+            </div>
+          )}
 
-          <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] p-4 hud-chamfer overflow-x-auto">
-            <h3 className="text-xs font-display uppercase tracking-widest text-[#ECE8E1] mb-3 flex items-center gap-1.5">
-              <Crosshair className="w-3.5 h-3.5 text-[#FF4655]" />
-              Player Sniper & Heavy Ownership Matrix ({bucket})
-            </h3>
+          <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 overflow-x-auto">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-xs font-display uppercase tracking-widest text-[#ECE8E1] flex items-center gap-1.5">
+                <Crosshair className="w-3.5 h-3.5 text-[#FF4655]" />
+                Sniper & Heavy Ownership ({totalSampledRounds} rounds)
+              </h3>
+              <span className="text-xs font-mono-num text-[#8B97A4]">
+                {records.length} weapon rounds
+              </span>
+            </div>
 
             {playerMatrix.length === 0 ? (
               <p className="text-xs text-[#8B97A4]">
@@ -222,23 +228,32 @@ export function OperatorProfilerView({
             ) : (
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[rgba(236,232,225,0.12)] text-[10px] font-display uppercase tracking-wider text-[#8B97A4]">
-                    <th className="py-2 pr-2">Player (Team)</th>
+                  <tr className="border-b border-[rgba(236,232,225,0.12)] text-[10px] font-display uppercase text-[#8B97A4]">
+                    <th className="py-2 pr-2">Player</th>
                     <th className="py-2 px-2">Weapon</th>
                     <th className="py-2 px-2 text-right">Rnds</th>
                     <th className="py-2 px-2 text-right">Fwd%</th>
                     <th className="py-2 px-2 text-right">Win%</th>
                     <th className="py-2 px-2">Primary Zone</th>
-                    <th className="py-2 pl-2 text-right">Avg Team $</th>
+                    <th className="py-2 pl-2 text-right">Avg Econ</th>
                   </tr>
                 </thead>
                 <tbody className="font-mono-num divide-y divide-[rgba(236,232,225,0.06)]">
-                  {playerMatrix.slice(0, 12).map((row) => (
-                    <tr key={`${row.team}-${row.player}-${row.weapon}`} className="hover:bg-[#1B2938]/70">
+                  {playerMatrix.slice(0, 10).map((row) => (
+                    <tr key={`${row.team}-${row.player}-${row.weapon}`} className="hover:bg-[#1B2938]/60">
                       <td className="py-2 pr-2 font-sans">
-                        <div className="font-semibold text-[#ECE8E1]">{row.player}</div>
-                        <div className="text-[10px] text-[#8B97A4]">
-                          {row.team} · {row.agentsText}
+                        <div className="flex items-center gap-2">
+                          <img
+                            src={getAgentIconUrl(row.mainAgent)}
+                            alt={row.mainAgent}
+                            className="w-6 h-6 rounded-full"
+                          />
+                          <div>
+                            <div className="font-semibold text-[#ECE8E1]">{row.player}</div>
+                            <div className="text-[10px] text-[#8B97A4]">
+                              {row.team} · {formatAgentName(row.mainAgent)}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="py-2 px-2 uppercase text-[#FF4655] font-semibold">
@@ -260,37 +275,8 @@ export function OperatorProfilerView({
               </table>
             )}
           </div>
-
-          <div className="bg-[#0F1923] border border-[rgba(236,232,225,0.1)] p-3 flex items-center gap-2 text-xs text-[#8B97A4]">
-            <TrendingUp className="w-4 h-4 text-[#14B8A6] shrink-0" />
-            <span>
-              <strong className="text-[#ECE8E1]">+p</strong> indicates rounds where the player acquired the Operator/Odin/Outlaw mid-round via drop or enemy loot rather than round-start buy.
-            </span>
-          </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function StatMini({
-  label,
-  value,
-  sub,
-  accent = "#ECE8E1",
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  accent?: string;
-}) {
-  return (
-    <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] p-3 hud-chamfer-sm">
-      <div className="text-[10px] font-display uppercase tracking-widest text-[#8B97A4]">{label}</div>
-      <div className="text-xl font-mono-num font-bold mt-0.5" style={{ color: accent }}>
-        {value}
-      </div>
-      <div className="text-[10px] text-[#8B97A4] mt-0.5">{sub}</div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-"""Tactical scouting extraction: Utility placements, Sentinel setups, and Operator/Heavy profiler."""
+"""Tactical scouting extraction: Utility placements, Operator/Heavy profiler, and Team/Player stats."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from collections import defaultdict
 from typing import Any
 
 from etl.ability_catalog import HIGH_IMPACT_WEAPONS
-from etl.map_geometry import classify_posture, classify_time_bucket, infer_callout_zone, normalize_point
+from etl.map_geometry import classify_posture, infer_callout_zone, normalize_point
 from etl.replay_engine import ParsedGame, ParsedRound
 
 
@@ -30,7 +30,7 @@ def extract_game_scouting(
     series_meta: dict[str, str],
     game_meta: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Extract sanitized tactical observations from one parsed game."""
+    """Extract sanitized tactical observations + team/player stats from one parsed game."""
     year = (series_meta.get("scheduled_start") or "")[:4]
     event_name = series_meta.get("event") or ""
     stage = series_meta.get("stage") or ""
@@ -39,16 +39,91 @@ def extract_game_scouting(
 
     utility_events: list[dict[str, Any]] = []
     weapon_records: list[dict[str, Any]] = []
-    round_denominators: dict[tuple[str, str], int] = defaultdict(int)  # (team_id, side) -> round count
+    round_denominators: dict[tuple[str, str], int] = defaultdict(int)
     team_names_by_id: dict[str, str] = {}
+
+    # Team & Player match stat accumulators
+    team_stat_acc: dict[str, dict[str, Any]] = {}
+    player_fk: dict[str, int] = defaultdict(int)
+    player_fd: dict[str, int] = defaultdict(int)
+    player_op_kills: dict[str, int] = defaultdict(int)
+    player_rounds: dict[str, int] = defaultdict(int)
+    valid_rounds_played = 0
 
     for rnd in game.rounds:
         if not rnd.samples:
             continue
+        valid_rounds_played += 1
+
         for tid, side in rnd.team_sides.items():
-            if tid and side:
-                round_denominators[(tid, side)] += 1
-                team_names_by_id[tid] = rnd.team_names.get(tid, tid)
+            if not tid or not side:
+                continue
+            tname = rnd.team_names.get(tid, tid)
+            team_names_by_id[tid] = tname
+            round_denominators[(tid, side)] += 1
+
+            ts = team_stat_acc.setdefault(
+                tid,
+                {
+                    "seriesId": game.series_id,
+                    "gameId": game.game_id,
+                    "map": game.map_name,
+                    "year": year,
+                    "event": event_name,
+                    "matchup": matchup,
+                    "teamId": tid,
+                    "teamName": tname,
+                    "roundsPlayed": 0,
+                    "roundsWon": 0,
+                    "attackRounds": 0,
+                    "attackWins": 0,
+                    "defenseRounds": 0,
+                    "defenseWins": 0,
+                    "postPlantAttackRounds": 0,
+                    "postPlantAttackWins": 0,
+                    "postPlantDefenseRounds": 0,
+                    "postPlantDefenseWins": 0,
+                    "firstBloods": 0,
+                },
+            )
+            won = rnd.winner_team_id == tid
+            ts["roundsPlayed"] += 1
+            if won:
+                ts["roundsWon"] += 1
+            if side == "attacker":
+                ts["attackRounds"] += 1
+                if won:
+                    ts["attackWins"] += 1
+                if rnd.bomb_planted_s is not None:
+                    ts["postPlantAttackRounds"] += 1
+                    if won:
+                        ts["postPlantAttackWins"] += 1
+            elif side == "defender":
+                ts["defenseRounds"] += 1
+                if won:
+                    ts["defenseWins"] += 1
+                if rnd.bomb_planted_s is not None:
+                    ts["postPlantDefenseRounds"] += 1
+                    if won:
+                        ts["postPlantDefenseWins"] += 1
+
+        # First kill / first death & Op kills
+        if rnd.kill_events:
+            fk = rnd.kill_events[0]
+            if fk.get("killerId"):
+                player_fk[fk["killerId"]] += 1
+            if fk.get("victimId"):
+                player_fd[fk["victimId"]] += 1
+            if fk.get("killerTeamId") in team_stat_acc:
+                team_stat_acc[fk["killerTeamId"]]["firstBloods"] += 1
+
+        for k in rnd.kill_events:
+            if k.get("killerWeapon") in HIGH_IMPACT_WEAPONS and k.get("killerId"):
+                player_op_kills[k["killerId"]] += 1
+
+        start_t, start_snaps = rnd.samples[0]
+        for pid in start_snaps.keys():
+            player_rounds[pid] += 1
 
         # 1. Utility placements
         for ab in rnd.ability_events:
@@ -86,7 +161,6 @@ def extract_game_scouting(
             )
 
         # 2. Operator / Odin / Outlaw profiler
-        start_t, start_snaps = rnd.samples[0]
         team_avg_money: dict[str, float] = {}
         team_moneys: dict[str, list[int]] = defaultdict(list)
         for snap in start_snaps.values():
@@ -94,8 +168,7 @@ def extract_game_scouting(
         for tid, vals in team_moneys.items():
             team_avg_money[tid] = round(sum(vals) / max(1, len(vals)), 0)
 
-        # Track initial owners and pickup shifts
-        holders: dict[tuple[str, str], str] = {}  # (player_id, weapon_id) -> "start" | "pickup"
+        holders: dict[tuple[str, str], str] = {}
         for pid, snap in start_snaps.items():
             for w in snap.weapons:
                 if w in HIGH_IMPACT_WEAPONS:
@@ -108,7 +181,6 @@ def extract_game_scouting(
                     holders[key] = "pickup"
 
         for (pid, wid), acq in holders.items():
-            # Find reference snap for player metadata
             ref_snap = start_snaps.get(pid)
             if ref_snap is None:
                 for _, sd in rnd.samples:
@@ -134,7 +206,7 @@ def extract_game_scouting(
                         "nx": pt.nx,
                         "ny": pt.ny,
                         "callout": infer_callout_zone(game.map_name, pt.nx, pt.ny),
-                        "posture": classify_posture(ref_snap.side, pt.ny),
+                        "posture": classify_posture(ref_snap.side, pt.nx, pt.ny, game.map_name),
                     }
 
             early_win = windows.get("0-20s") or next(iter(windows.values()), None)
@@ -166,6 +238,40 @@ def extract_game_scouting(
                 }
             )
 
+    # Finalized player match stats
+    player_stats: list[dict[str, Any]] = []
+    for pid, ptot in game.final_player_totals.items():
+        r_cnt = player_rounds.get(pid) or valid_rounds_played or 1
+        kills = int(ptot.get("kills") or 0)
+        deaths = int(ptot.get("deaths") or 0)
+        assists = int(ptot.get("assists") or 0)
+        hs = int(ptot.get("headshots") or 0)
+        dmg = int(ptot.get("damageDealt") or 0)
+        player_stats.append(
+            {
+                "seriesId": game.series_id,
+                "gameId": game.game_id,
+                "map": game.map_name,
+                "year": year,
+                "event": event_name,
+                "matchup": matchup,
+                "teamId": ptot["teamId"],
+                "teamName": ptot["teamName"],
+                "playerId": pid,
+                "playerName": ptot["playerName"],
+                "agent": ptot["agent"],
+                "roundsPlayed": r_cnt,
+                "kills": kills,
+                "deaths": deaths,
+                "assists": assists,
+                "headshots": hs,
+                "damageDealt": dmg,
+                "firstKills": player_fk.get(pid, 0),
+                "firstDeaths": player_fd.get(pid, 0),
+                "opKills": player_op_kills.get(pid, 0),
+            }
+        )
+
     return {
         "seriesId": game.series_id,
         "gameId": game.game_id,
@@ -190,4 +296,6 @@ def extract_game_scouting(
         ],
         "utilityEvents": utility_events,
         "weaponRecords": weapon_records,
+        "teamStats": list(team_stat_acc.values()),
+        "playerStats": player_stats,
     }

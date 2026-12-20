@@ -1,0 +1,1619 @@
+{
+  "ascent": {
+    "displayName": "Ascent",
+    "xMultiplier": 7e-05,
+    "yMultiplier": -7e-05,
+    "xScalarToAdd": 0.813895,
+    "yScalarToAdd": 0.573242,
+    "callouts": [
+      {
+        "label": "A Tree",
+        "nx": 0.3982,
+        "ny": 0.2946
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.6029,
+        "ny": 0.259
+      },
+      {
+        "label": "A Main",
+        "nx": 0.4842,
+        "ny": 0.2007
+      },
+      {
+        "label": "A Window",
+        "nx": 0.2412,
+        "ny": 0.2916
+      },
+      {
+        "label": "A Site",
+        "nx": 0.3501,
+        "ny": 0.1425
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.8174,
+        "ny": 0.569
+      },
+      {
+        "label": "B Lobby",
+        "nx": 0.7166,
+        "ny": 0.6776
+      },
+      {
+        "label": "B Main",
+        "nx": 0.405,
+        "ny": 0.7121
+      },
+      {
+        "label": "B Boat House",
+        "nx": 0.2705,
+        "ny": 0.8872
+      },
+      {
+        "label": "Mid Bottom",
+        "nx": 0.3973,
+        "ny": 0.4947
+      },
+      {
+        "label": "B Site",
+        "nx": 0.2855,
+        "ny": 0.7373
+      },
+      {
+        "label": "Mid Catwalk",
+        "nx": 0.525,
+        "ny": 0.4111
+      },
+      {
+        "label": "Mid Cubby",
+        "nx": 0.4548,
+        "ny": 0.3361
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.1318,
+        "ny": 0.4336
+      },
+      {
+        "label": "A Garden",
+        "nx": 0.2853,
+        "ny": 0.3091
+      },
+      {
+        "label": "Mid Market",
+        "nx": 0.2985,
+        "ny": 0.497
+      },
+      {
+        "label": "Mid Courtyard",
+        "nx": 0.4928,
+        "ny": 0.4877
+      },
+      {
+        "label": "Mid Link",
+        "nx": 0.5143,
+        "ny": 0.6175
+      },
+      {
+        "label": "Mid Pizza",
+        "nx": 0.3055,
+        "ny": 0.4471
+      },
+      {
+        "label": "A Rafters",
+        "nx": 0.2392,
+        "ny": 0.1441
+      },
+      {
+        "label": "Mid Top",
+        "nx": 0.6648,
+        "ny": 0.3805
+      },
+      {
+        "label": "A Wine",
+        "nx": 0.4856,
+        "ny": 0.0581
+      }
+    ]
+  },
+  "split": {
+    "displayName": "Split",
+    "xMultiplier": 7.8e-05,
+    "yMultiplier": -7.8e-05,
+    "xScalarToAdd": 0.842188,
+    "yScalarToAdd": 0.697578,
+    "callouts": [
+      {
+        "label": "A Back",
+        "nx": 0.2293,
+        "ny": 0.1247
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.6505,
+        "ny": 0.1661
+      },
+      {
+        "label": "A Main",
+        "nx": 0.4917,
+        "ny": 0.2077
+      },
+      {
+        "label": "A Rafters",
+        "nx": 0.354,
+        "ny": 0.2737
+      },
+      {
+        "label": "A Ramps",
+        "nx": 0.4717,
+        "ny": 0.3598
+      },
+      {
+        "label": "A Screens",
+        "nx": 0.1504,
+        "ny": 0.257
+      },
+      {
+        "label": "A Sewer",
+        "nx": 0.6575,
+        "ny": 0.3183
+      },
+      {
+        "label": "A Site",
+        "nx": 0.3148,
+        "ny": 0.1837
+      },
+      {
+        "label": "A Tower",
+        "nx": 0.3158,
+        "ny": 0.3359
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.8468,
+        "ny": 0.5492
+      },
+      {
+        "label": "B Alley",
+        "nx": 0.213,
+        "ny": 0.7879
+      },
+      {
+        "label": "B Back",
+        "nx": 0.2636,
+        "ny": 0.9399
+      },
+      {
+        "label": "B Link",
+        "nx": 0.6573,
+        "ny": 0.6997
+      },
+      {
+        "label": "B Garage",
+        "nx": 0.542,
+        "ny": 0.8685
+      },
+      {
+        "label": "B Rafters",
+        "nx": 0.3687,
+        "ny": 0.7473
+      },
+      {
+        "label": "B Site",
+        "nx": 0.3535,
+        "ny": 0.8666
+      },
+      {
+        "label": "B Stairs",
+        "nx": 0.3148,
+        "ny": 0.6148
+      },
+      {
+        "label": "B Tower",
+        "nx": 0.4296,
+        "ny": 0.6844
+      },
+      {
+        "label": "B Lobby",
+        "nx": 0.6875,
+        "ny": 0.7968
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.1429,
+        "ny": 0.5305
+      },
+      {
+        "label": "Mid Bottom",
+        "nx": 0.616,
+        "ny": 0.5476
+      },
+      {
+        "label": "Mid Mail",
+        "nx": 0.4671,
+        "ny": 0.6075
+      },
+      {
+        "label": "Mid Top",
+        "nx": 0.4836,
+        "ny": 0.5399
+      },
+      {
+        "label": "Mid Vent",
+        "nx": 0.4258,
+        "ny": 0.4515
+      }
+    ]
+  },
+  "fracture": {
+    "displayName": "Fracture",
+    "xMultiplier": 7.8e-05,
+    "yMultiplier": -7.8e-05,
+    "xScalarToAdd": 0.556952,
+    "yScalarToAdd": 1.155886,
+    "callouts": [
+      {
+        "label": "Attacker Side Bridge",
+        "nx": 0.498,
+        "ny": 0.126
+      },
+      {
+        "label": "B Bench",
+        "nx": 0.331,
+        "ny": 0.261
+      },
+      {
+        "label": "B Arcade",
+        "nx": 0.231,
+        "ny": 0.3618
+      },
+      {
+        "label": "B Tower",
+        "nx": 0.1201,
+        "ny": 0.4418
+      },
+      {
+        "label": "B Site",
+        "nx": 0.0935,
+        "ny": 0.518
+      },
+      {
+        "label": "B Generator",
+        "nx": 0.2933,
+        "ny": 0.5036
+      },
+      {
+        "label": "B Link",
+        "nx": 0.3432,
+        "ny": 0.4384
+      },
+      {
+        "label": "B Canteen",
+        "nx": 0.3122,
+        "ny": 0.6012
+      },
+      {
+        "label": "A Link",
+        "nx": 0.6585,
+        "ny": 0.4868
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.5041,
+        "ny": 0.4417
+      },
+      {
+        "label": "B Main",
+        "nx": 0.1402,
+        "ny": 0.6905
+      },
+      {
+        "label": "B Tree",
+        "nx": 0.2364,
+        "ny": 0.7686
+      },
+      {
+        "label": "B Tunnel",
+        "nx": 0.2404,
+        "ny": 0.5785
+      },
+      {
+        "label": "A Hall",
+        "nx": 0.7174,
+        "ny": 0.7609
+      },
+      {
+        "label": "A Door",
+        "nx": 0.7083,
+        "ny": 0.7029
+      },
+      {
+        "label": "A Rope",
+        "nx": 0.6391,
+        "ny": 0.6381
+      },
+      {
+        "label": "A Main",
+        "nx": 0.8261,
+        "ny": 0.6973
+      },
+      {
+        "label": "A Site",
+        "nx": 0.8201,
+        "ny": 0.5221
+      },
+      {
+        "label": "A Drop",
+        "nx": 0.7774,
+        "ny": 0.43
+      },
+      {
+        "label": "A Dish",
+        "nx": 0.6655,
+        "ny": 0.2747
+      },
+      {
+        "label": "A Gate",
+        "nx": 0.679,
+        "ny": 0.1448
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.483,
+        "ny": 0.8169
+      }
+    ]
+  },
+  "bind": {
+    "displayName": "Bind",
+    "xMultiplier": 5.9e-05,
+    "yMultiplier": -5.9e-05,
+    "xScalarToAdd": 0.576941,
+    "yScalarToAdd": 0.967566,
+    "callouts": [
+      {
+        "label": "A Exit",
+        "nx": 0.9235,
+        "ny": 0.5221
+      },
+      {
+        "label": "A Link",
+        "nx": 0.5175,
+        "ny": 0.592
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.7633,
+        "ny": 0.6069
+      },
+      {
+        "label": "A Short",
+        "nx": 0.6244,
+        "ny": 0.4965
+      },
+      {
+        "label": "A Site",
+        "nx": 0.7341,
+        "ny": 0.3334
+      },
+      {
+        "label": "A Teleporter",
+        "nx": 0.6058,
+        "ny": 0.4111
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.5815,
+        "ny": 0.958
+      },
+      {
+        "label": "B Exit",
+        "nx": 0.4729,
+        "ny": 0.4412
+      },
+      {
+        "label": "B Hall",
+        "nx": 0.2854,
+        "ny": 0.2016
+      },
+      {
+        "label": "B Link",
+        "nx": 0.4223,
+        "ny": 0.5922
+      },
+      {
+        "label": "B Fountain",
+        "nx": 0.2589,
+        "ny": 0.6291
+      },
+      {
+        "label": "B Long",
+        "nx": 0.1927,
+        "ny": 0.5152
+      },
+      {
+        "label": "B Short",
+        "nx": 0.3966,
+        "ny": 0.5295
+      },
+      {
+        "label": "B Site",
+        "nx": 0.2919,
+        "ny": 0.3122
+      },
+      {
+        "label": "B Teleporter",
+        "nx": 0.1507,
+        "ny": 0.4349
+      },
+      {
+        "label": "B Window",
+        "nx": 0.3227,
+        "ny": 0.4468
+      },
+      {
+        "label": "A Bath",
+        "nx": 0.8395,
+        "ny": 0.4303
+      },
+      {
+        "label": "Attacker Side Cave",
+        "nx": 0.5921,
+        "ny": 0.7363
+      },
+      {
+        "label": "A Cubby",
+        "nx": 0.5873,
+        "ny": 0.4599
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.5169,
+        "ny": 0.1037
+      },
+      {
+        "label": "B Elbow",
+        "nx": 0.1583,
+        "ny": 0.306
+      },
+      {
+        "label": "B Garden",
+        "nx": 0.2467,
+        "ny": 0.4281
+      },
+      {
+        "label": "A Lamps",
+        "nx": 0.5817,
+        "ny": 0.3392
+      },
+      {
+        "label": "A Tower",
+        "nx": 0.7278,
+        "ny": 0.2081
+      }
+    ]
+  },
+  "breeze": {
+    "displayName": "Breeze",
+    "xMultiplier": 7e-05,
+    "yMultiplier": -7e-05,
+    "xScalarToAdd": 0.465123,
+    "yScalarToAdd": 0.833078,
+    "callouts": [
+      {
+        "label": "Mid Hall",
+        "nx": 0.6395,
+        "ny": 0.5351
+      },
+      {
+        "label": "A Bridge",
+        "nx": 0.7119,
+        "ny": 0.2451
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.7119,
+        "ny": 0.2101
+      },
+      {
+        "label": "Defender Side Arches",
+        "nx": 0.3741,
+        "ny": 0.1751
+      },
+      {
+        "label": "Mid Wood Doors",
+        "nx": 0.6436,
+        "ny": 0.4953
+      },
+      {
+        "label": "Mid Pillar",
+        "nx": 0.4984,
+        "ny": 0.5408
+      },
+      {
+        "label": "Mid Top",
+        "nx": 0.5019,
+        "ny": 0.4008
+      },
+      {
+        "label": "Mid Nest",
+        "nx": 0.4844,
+        "ny": 0.2276
+      },
+      {
+        "label": "B Window",
+        "nx": 0.1729,
+        "ny": 0.6773
+      },
+      {
+        "label": "B Main",
+        "nx": 0.1536,
+        "ny": 0.5846
+      },
+      {
+        "label": "B Elbow",
+        "nx": 0.2621,
+        "ny": 0.5058
+      },
+      {
+        "label": "B Site",
+        "nx": 0.0696,
+        "ny": 0.3816
+      },
+      {
+        "label": "B Tunnel",
+        "nx": 0.3636,
+        "ny": 0.3816
+      },
+      {
+        "label": "A Ramp",
+        "nx": 0.6559,
+        "ny": 0.3221
+      },
+      {
+        "label": "B Back",
+        "nx": 0.0679,
+        "ny": 0.3046
+      },
+      {
+        "label": "B Wall",
+        "nx": 0.2551,
+        "ny": 0.2346
+      },
+      {
+        "label": "Mid Cannon",
+        "nx": 0.3356,
+        "ny": 0.6301
+      },
+      {
+        "label": "Mid Bottom",
+        "nx": 0.4984,
+        "ny": 0.7228
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.7031,
+        "ny": 0.9206
+      },
+      {
+        "label": "A Shop",
+        "nx": 0.7626,
+        "ny": 0.6826
+      },
+      {
+        "label": "A Site",
+        "nx": 0.9079,
+        "ny": 0.4953
+      },
+      {
+        "label": "A Pyramids",
+        "nx": 0.8466,
+        "ny": 0.4691
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.4336,
+        "ny": 0.8733
+      }
+    ]
+  },
+  "abyss": {
+    "displayName": "Abyss",
+    "xMultiplier": 8.1e-05,
+    "yMultiplier": -8.1e-05,
+    "xScalarToAdd": 0.5,
+    "yScalarToAdd": 0.5,
+    "callouts": [
+      {
+        "label": "A Bridge",
+        "nx": 0.4696,
+        "ny": 0.0383
+      },
+      {
+        "label": "A Link",
+        "nx": 0.3015,
+        "ny": 0.2732
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.7754,
+        "ny": 0.2367
+      },
+      {
+        "label": "A Main",
+        "nx": 0.6337,
+        "ny": 0.1922
+      },
+      {
+        "label": "A Site",
+        "nx": 0.4838,
+        "ny": 0.1517
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.901,
+        "ny": 0.423
+      },
+      {
+        "label": "A Tower",
+        "nx": 0.4899,
+        "ny": 0.255
+      },
+      {
+        "label": "Mid Bend",
+        "nx": 0.5871,
+        "ny": 0.6377
+      },
+      {
+        "label": "B Link",
+        "nx": 0.3096,
+        "ny": 0.662
+      },
+      {
+        "label": "B Lobby",
+        "nx": 0.826,
+        "ny": 0.7956
+      },
+      {
+        "label": "B Main",
+        "nx": 0.6235,
+        "ny": 0.8604
+      },
+      {
+        "label": "B Nest",
+        "nx": 0.6742,
+        "ny": 0.903
+      },
+      {
+        "label": "Mid Bottom",
+        "nx": 0.5466,
+        "ny": 0.5324
+      },
+      {
+        "label": "B Site",
+        "nx": 0.4048,
+        "ny": 0.8584
+      },
+      {
+        "label": "Mid Catwalk",
+        "nx": 0.5425,
+        "ny": 0.4514
+      },
+      {
+        "label": "B Danger",
+        "nx": 0.5567,
+        "ny": 0.9739
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.0727,
+        "ny": 0.423
+      },
+      {
+        "label": "Mid Library",
+        "nx": 0.4514,
+        "ny": 0.5263
+      },
+      {
+        "label": "A Secret",
+        "nx": 0.1881,
+        "ny": 0.1942
+      },
+      {
+        "label": "A Security",
+        "nx": 0.259,
+        "ny": 0.1031
+      },
+      {
+        "label": "Mid Top",
+        "nx": 0.3076,
+        "ny": 0.4372
+      },
+      {
+        "label": "B Tower",
+        "nx": 0.2975,
+        "ny": 0.8179
+      },
+      {
+        "label": "A Vent",
+        "nx": 0.4737,
+        "ny": 0.3623
+      }
+    ]
+  },
+  "lotus": {
+    "displayName": "Lotus",
+    "xMultiplier": 7.2e-05,
+    "yMultiplier": -7.2e-05,
+    "xScalarToAdd": 0.454789,
+    "yScalarToAdd": 0.917752,
+    "callouts": [
+      {
+        "label": "A Top",
+        "nx": 0.8181,
+        "ny": 0.251
+      },
+      {
+        "label": "A Drop",
+        "nx": 0.8935,
+        "ny": 0.2326
+      },
+      {
+        "label": "A Site",
+        "nx": 0.8549,
+        "ny": 0.3608
+      },
+      {
+        "label": "A Hut",
+        "nx": 0.8549,
+        "ny": 0.3477
+      },
+      {
+        "label": "A Tree",
+        "nx": 0.8549,
+        "ny": 0.475
+      },
+      {
+        "label": "A Door",
+        "nx": 0.8295,
+        "ny": 0.5139
+      },
+      {
+        "label": "A Main",
+        "nx": 0.7543,
+        "ny": 0.537
+      },
+      {
+        "label": "A Rubble",
+        "nx": 0.8089,
+        "ny": 0.6009
+      },
+      {
+        "label": "A Root",
+        "nx": 0.692,
+        "ny": 0.6009
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.6655,
+        "ny": 0.7244
+      },
+      {
+        "label": "C Lobby",
+        "nx": 0.3413,
+        "ny": 0.8167
+      },
+      {
+        "label": "B Pillars",
+        "nx": 0.5029,
+        "ny": 0.661
+      },
+      {
+        "label": "B Main",
+        "nx": 0.4513,
+        "ny": 0.5666
+      },
+      {
+        "label": "C Door",
+        "nx": 0.3286,
+        "ny": 0.5708
+      },
+      {
+        "label": "B Site",
+        "nx": 0.5029,
+        "ny": 0.4593
+      },
+      {
+        "label": "A Link",
+        "nx": 0.6051,
+        "ny": 0.485
+      },
+      {
+        "label": "B Upper",
+        "nx": 0.564,
+        "ny": 0.3646
+      },
+      {
+        "label": "C Waterfall",
+        "nx": 0.3112,
+        "ny": 0.4339
+      },
+      {
+        "label": "C Link",
+        "nx": 0.3556,
+        "ny": 0.3775
+      },
+      {
+        "label": "A Stairs",
+        "nx": 0.7328,
+        "ny": 0.3232
+      },
+      {
+        "label": "C Mound",
+        "nx": 0.3413,
+        "ny": 0.6396
+      },
+      {
+        "label": "C Main",
+        "nx": 0.2281,
+        "ny": 0.5353
+      },
+      {
+        "label": "C Bend",
+        "nx": 0.0745,
+        "ny": 0.5104
+      },
+      {
+        "label": "C Site",
+        "nx": 0.1476,
+        "ny": 0.437
+      },
+      {
+        "label": "C Hall",
+        "nx": 0.1476,
+        "ny": 0.3488
+      },
+      {
+        "label": "C Gravel",
+        "nx": 0.3286,
+        "ny": 0.2743
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.577,
+        "ny": 0.2203
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.5108,
+        "ny": 0.8169
+      }
+    ]
+  },
+  "sunset": {
+    "displayName": "Sunset",
+    "xMultiplier": 7.8e-05,
+    "yMultiplier": -7.8e-05,
+    "xScalarToAdd": 0.5,
+    "yScalarToAdd": 0.515625,
+    "callouts": [
+      {
+        "label": "B Boba",
+        "nx": 0.1256,
+        "ny": 0.344
+      },
+      {
+        "label": "Mid Tiles",
+        "nx": 0.5312,
+        "ny": 0.656
+      },
+      {
+        "label": "B Market",
+        "nx": 0.2348,
+        "ny": 0.5312
+      },
+      {
+        "label": "B Site",
+        "nx": 0.0437,
+        "ny": 0.5624
+      },
+      {
+        "label": "B Main",
+        "nx": 0.0593,
+        "ny": 0.6716
+      },
+      {
+        "label": "B Lobby",
+        "nx": 0.2972,
+        "ny": 0.7808
+      },
+      {
+        "label": "Mid Bottom",
+        "nx": 0.342,
+        "ny": 0.656
+      },
+      {
+        "label": "Mid Courtyard",
+        "nx": 0.4064,
+        "ny": 0.5624
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.656,
+        "ny": 0.656
+      },
+      {
+        "label": "A Main",
+        "nx": 0.6716,
+        "ny": 0.5468
+      },
+      {
+        "label": "A Link",
+        "nx": 0.734,
+        "ny": 0.344
+      },
+      {
+        "label": "A Site",
+        "nx": 0.7496,
+        "ny": 0.4376
+      },
+      {
+        "label": "A Elbow",
+        "nx": 0.8276,
+        "ny": 0.5
+      },
+      {
+        "label": "A Alley",
+        "nx": 0.7808,
+        "ny": 0.2504
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.3449,
+        "ny": 0.2188
+      },
+      {
+        "label": "Mid Top",
+        "nx": 0.344,
+        "ny": 0.3596
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.4688,
+        "ny": 0.9856
+      }
+    ]
+  },
+  "pearl": {
+    "displayName": "Pearl",
+    "xMultiplier": 7.8e-05,
+    "yMultiplier": -7.8e-05,
+    "xScalarToAdd": 0.480469,
+    "yScalarToAdd": 0.916016,
+    "callouts": [
+      {
+        "label": "B Hall",
+        "nx": 0.094,
+        "ny": 0.3314
+      },
+      {
+        "label": "Mid Doors",
+        "nx": 0.5271,
+        "ny": 0.5493
+      },
+      {
+        "label": "Mid Connector",
+        "nx": 0.6209,
+        "ny": 0.4443
+      },
+      {
+        "label": "Defender Side Water",
+        "nx": 0.6209,
+        "ny": 0.307
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.51,
+        "ny": 0.0508
+      },
+      {
+        "label": "A Flowers",
+        "nx": 0.676,
+        "ny": 0.1934
+      },
+      {
+        "label": "A Secret",
+        "nx": 0.7793,
+        "ny": 0.1003
+      },
+      {
+        "label": "A Dugout",
+        "nx": 0.9371,
+        "ny": 0.3185
+      },
+      {
+        "label": "A Site",
+        "nx": 0.9149,
+        "ny": 0.4001
+      },
+      {
+        "label": "Defender Side Records",
+        "nx": 0.3658,
+        "ny": 0.2161
+      },
+      {
+        "label": "Mid Top",
+        "nx": 0.537,
+        "ny": 0.7542
+      },
+      {
+        "label": "B Tunnel",
+        "nx": 0.3124,
+        "ny": 0.2161
+      },
+      {
+        "label": "B Tower",
+        "nx": 0.2581,
+        "ny": 0.2504
+      },
+      {
+        "label": "A Main",
+        "nx": 0.7788,
+        "ny": 0.4193
+      },
+      {
+        "label": "A Restaurant",
+        "nx": 0.6999,
+        "ny": 0.5704
+      },
+      {
+        "label": "B Link",
+        "nx": 0.4343,
+        "ny": 0.5648
+      },
+      {
+        "label": "A Art",
+        "nx": 0.7462,
+        "ny": 0.5602
+      },
+      {
+        "label": "A Link",
+        "nx": 0.7755,
+        "ny": 0.4437
+      },
+      {
+        "label": "Mid Plaza",
+        "nx": 0.4551,
+        "ny": 0.7015
+      },
+      {
+        "label": "Mid Shops",
+        "nx": 0.3674,
+        "ny": 0.8536
+      },
+      {
+        "label": "B Club",
+        "nx": 0.3674,
+        "ny": 0.8536
+      },
+      {
+        "label": "B Ramp",
+        "nx": 0.1841,
+        "ny": 0.7795
+      },
+      {
+        "label": "B Main",
+        "nx": 0.1392,
+        "ny": 0.6001
+      },
+      {
+        "label": "B Site",
+        "nx": 0.2582,
+        "ny": 0.4636
+      },
+      {
+        "label": "B Screen",
+        "nx": 0.0904,
+        "ny": 0.4277
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.4337,
+        "ny": 0.9589
+      }
+    ]
+  },
+  "summit": {
+    "displayName": "Summit",
+    "xMultiplier": 7.5e-05,
+    "yMultiplier": -7.5e-05,
+    "xScalarToAdd": 0.047401,
+    "yScalarToAdd": 0.978891,
+    "callouts": [
+      {
+        "label": "Mid Bottom",
+        "nx": 0.4843,
+        "ny": 0.4164
+      },
+      {
+        "label": "Mid Top",
+        "nx": 0.5368,
+        "ny": 0.677
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.6943,
+        "ny": 0.7408
+      },
+      {
+        "label": "A Main",
+        "nx": 0.6943,
+        "ny": 0.5664
+      },
+      {
+        "label": "A Garden",
+        "nx": 0.7918,
+        "ny": 0.4033
+      },
+      {
+        "label": "A Site",
+        "nx": 0.9174,
+        "ny": 0.4033
+      },
+      {
+        "label": "A Art",
+        "nx": 0.7918,
+        "ny": 0.2645
+      },
+      {
+        "label": "A Cave",
+        "nx": 0.9568,
+        "ny": 0.2645
+      },
+      {
+        "label": "A Hall",
+        "nx": 0.6924,
+        "ny": 0.2645
+      },
+      {
+        "label": "A Link",
+        "nx": 0.6512,
+        "ny": 0.3601
+      },
+      {
+        "label": "B Lobby",
+        "nx": 0.2893,
+        "ny": 0.5945
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.5105,
+        "ny": 0.0733
+      },
+      {
+        "label": "Mid Window",
+        "nx": 0.4843,
+        "ny": 0.3264
+      },
+      {
+        "label": "B Gym",
+        "nx": 0.2799,
+        "ny": 0.1895
+      },
+      {
+        "label": "B Trophy",
+        "nx": 0.323,
+        "ny": 0.2983
+      },
+      {
+        "label": "B Tower",
+        "nx": 0.1562,
+        "ny": 0.2158
+      },
+      {
+        "label": "B Drop",
+        "nx": 0.053,
+        "ny": 0.2401
+      },
+      {
+        "label": "B Site",
+        "nx": 0.1505,
+        "ny": 0.3376
+      },
+      {
+        "label": "B Link",
+        "nx": 0.3305,
+        "ny": 0.4164
+      },
+      {
+        "label": "Mid Fountain",
+        "nx": 0.5105,
+        "ny": 0.5533
+      },
+      {
+        "label": "Mid Bend",
+        "nx": 0.6362,
+        "ny": 0.4933
+      },
+      {
+        "label": "Mid Tiles",
+        "nx": 0.3649,
+        "ny": 0.6068
+      },
+      {
+        "label": "B Main",
+        "nx": 0.1862,
+        "ny": 0.4914
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.0399,
+        "ny": 0.8964
+      }
+    ]
+  },
+  "icebox": {
+    "displayName": "Icebox",
+    "xMultiplier": 7.2e-05,
+    "yMultiplier": -7.2e-05,
+    "xScalarToAdd": 0.460214,
+    "yScalarToAdd": 0.304687,
+    "callouts": [
+      {
+        "label": "B Garage",
+        "nx": 0.3576,
+        "ny": 0.3947
+      },
+      {
+        "label": "A Belt",
+        "nx": 0.399,
+        "ny": 0.8231
+      },
+      {
+        "label": "A Nest",
+        "nx": 0.525,
+        "ny": 0.7835
+      },
+      {
+        "label": "A Pipes",
+        "nx": 0.4926,
+        "ny": 0.7475
+      },
+      {
+        "label": "A Rafters",
+        "nx": 0.7662,
+        "ny": 0.7691
+      },
+      {
+        "label": "A Screen",
+        "nx": 0.6996,
+        "ny": 0.6719
+      },
+      {
+        "label": "A Site",
+        "nx": 0.6906,
+        "ny": 0.7655
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.1398,
+        "ny": 0.5873
+      },
+      {
+        "label": "B Yellow",
+        "nx": 0.4584,
+        "ny": 0.1571
+      },
+      {
+        "label": "B Back",
+        "nx": 0.7676,
+        "ny": 0.2866
+      },
+      {
+        "label": "B Cubby",
+        "nx": 0.39,
+        "ny": 0.2291
+      },
+      {
+        "label": "B Green",
+        "nx": 0.4098,
+        "ny": 0.3371
+      },
+      {
+        "label": "B Hall",
+        "nx": 0.6798,
+        "ny": 0.2831
+      },
+      {
+        "label": "B Hut",
+        "nx": 0.777,
+        "ny": 0.4073
+      },
+      {
+        "label": "B Kitchen",
+        "nx": 0.7053,
+        "ny": 0.4646
+      },
+      {
+        "label": "B Orange",
+        "nx": 0.5826,
+        "ny": 0.3502
+      },
+      {
+        "label": "B Site",
+        "nx": 0.6456,
+        "ny": 0.1805
+      },
+      {
+        "label": "B Snowman",
+        "nx": 0.7454,
+        "ny": 0.1427
+      },
+      {
+        "label": "B Snow Pile",
+        "nx": 0.6402,
+        "ny": 0.4325
+      },
+      {
+        "label": "B Tube",
+        "nx": 0.552,
+        "ny": 0.4703
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.9696,
+        "ny": 0.5747
+      },
+      {
+        "label": "Mid Blue",
+        "nx": 0.5304,
+        "ny": 0.5081
+      },
+      {
+        "label": "Mid Boiler",
+        "nx": 0.6708,
+        "ny": 0.5477
+      },
+      {
+        "label": "Mid Pallet",
+        "nx": 0.588,
+        "ny": 0.6251
+      },
+      {
+        "label": "B Fence",
+        "nx": 0.7191,
+        "ny": 0.2786
+      }
+    ]
+  },
+  "corrode": {
+    "displayName": "Corrode",
+    "xMultiplier": 7e-05,
+    "yMultiplier": -7e-05,
+    "xScalarToAdd": 0.526158,
+    "yScalarToAdd": 0.5,
+    "callouts": [
+      {
+        "label": "A Crane",
+        "nx": 0.243,
+        "ny": 0.2035
+      },
+      {
+        "label": "A Elbow",
+        "nx": 0.3809,
+        "ny": 0.1092
+      },
+      {
+        "label": "A Link",
+        "nx": 0.4527,
+        "ny": 0.3752
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.7082,
+        "ny": 0.1967
+      },
+      {
+        "label": "A Main",
+        "nx": 0.6119,
+        "ny": 0.0847
+      },
+      {
+        "label": "A Pocket",
+        "nx": 0.4702,
+        "ny": 0.1092
+      },
+      {
+        "label": "A Site",
+        "nx": 0.3984,
+        "ny": 0.2579
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.9234,
+        "ny": 0.5018
+      },
+      {
+        "label": "A Yard",
+        "nx": 0.4702,
+        "ny": 0.1967
+      },
+      {
+        "label": "B Arch",
+        "nx": 0.2182,
+        "ny": 0.7169
+      },
+      {
+        "label": "B Elbow",
+        "nx": 0.3214,
+        "ny": 0.8914
+      },
+      {
+        "label": "B Link",
+        "nx": 0.3984,
+        "ny": 0.5904
+      },
+      {
+        "label": "B Lobby",
+        "nx": 0.7204,
+        "ny": 0.6167
+      },
+      {
+        "label": "B Main",
+        "nx": 0.5787,
+        "ny": 0.6902
+      },
+      {
+        "label": "Mid Bottom",
+        "nx": 0.5384,
+        "ny": 0.4907
+      },
+      {
+        "label": "B Site",
+        "nx": 0.4439,
+        "ny": 0.6902
+      },
+      {
+        "label": "B Tower",
+        "nx": 0.3214,
+        "ny": 0.7462
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.1237,
+        "ny": 0.4994
+      },
+      {
+        "label": "Mid Stairs",
+        "nx": 0.4229,
+        "ny": 0.4907
+      },
+      {
+        "label": "Mid Window",
+        "nx": 0.3092,
+        "ny": 0.4907
+      },
+      {
+        "label": "Mid Top",
+        "nx": 0.3984,
+        "ny": 0.4907
+      }
+    ]
+  },
+  "haven": {
+    "displayName": "Haven",
+    "xMultiplier": 7.5e-05,
+    "yMultiplier": -7.5e-05,
+    "xScalarToAdd": 1.09345,
+    "yScalarToAdd": 0.642728,
+    "callouts": [
+      {
+        "label": "A Garden",
+        "nx": 0.7422,
+        "ny": 0.4102
+      },
+      {
+        "label": "A Link",
+        "nx": 0.2898,
+        "ny": 0.3244
+      },
+      {
+        "label": "A Lobby",
+        "nx": 0.6239,
+        "ny": 0.3848
+      },
+      {
+        "label": "A Long",
+        "nx": 0.5759,
+        "ny": 0.177
+      },
+      {
+        "label": "A Sewer",
+        "nx": 0.4998,
+        "ny": 0.3838
+      },
+      {
+        "label": "A Site",
+        "nx": 0.4015,
+        "ny": 0.1695
+      },
+      {
+        "label": "Attacker Side Spawn",
+        "nx": 0.8952,
+        "ny": 0.5121
+      },
+      {
+        "label": "B Back",
+        "nx": 0.2936,
+        "ny": 0.4953
+      },
+      {
+        "label": "B Site",
+        "nx": 0.4011,
+        "ny": 0.5014
+      },
+      {
+        "label": "C Link",
+        "nx": 0.3431,
+        "ny": 0.6493
+      },
+      {
+        "label": "C Lobby",
+        "nx": 0.6644,
+        "ny": 0.7659
+      },
+      {
+        "label": "C Long",
+        "nx": 0.6441,
+        "ny": 0.8945
+      },
+      {
+        "label": "C Garage",
+        "nx": 0.4935,
+        "ny": 0.6292
+      },
+      {
+        "label": "C Window",
+        "nx": 0.419,
+        "ny": 0.6435
+      },
+      {
+        "label": "C Site",
+        "nx": 0.4177,
+        "ny": 0.8211
+      },
+      {
+        "label": "C Cubby",
+        "nx": 0.6013,
+        "ny": 0.8017
+      },
+      {
+        "label": "Defender Side Spawn",
+        "nx": 0.1398,
+        "ny": 0.4218
+      },
+      {
+        "label": "Mid Doors",
+        "nx": 0.6237,
+        "ny": 0.6314
+      },
+      {
+        "label": "Mid Courtyard",
+        "nx": 0.59,
+        "ny": 0.5061
+      },
+      {
+        "label": "Mid Window",
+        "nx": 0.6759,
+        "ny": 0.4965
+      },
+      {
+        "label": "A Tower",
+        "nx": 0.308,
+        "ny": 0.1386
+      }
+    ]
+  }
+}
