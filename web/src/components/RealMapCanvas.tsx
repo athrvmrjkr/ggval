@@ -8,6 +8,7 @@ import {
   getAbilityIconUrl,
   getAgentIconUrl,
   getMapImageUrl,
+  selectVisibleCallouts,
   type MapCallout,
 } from "@/lib/assets";
 import type { CompactUtilityCluster, WeaponRecord } from "@/lib/types";
@@ -56,15 +57,7 @@ export function RealMapCanvas({
     return [...clusters].sort((a, b) => b.h - a.h).slice(0, maxPins);
   }, [clusters, maxPins]);
 
-  const visibleCallouts = React.useMemo(() => {
-    const out: MapCallout[] = [];
-    for (const c of callouts) {
-      if (!out.some((o) => Math.hypot(o.nx - c.nx, o.ny - c.ny) < 0.11)) {
-        out.push(c);
-      }
-    }
-    return out;
-  }, [callouts]);
+  const visibleCallouts = React.useMemo(() => selectVisibleCallouts(callouts), [callouts]);
 
   return (
     /* TRUE SQUARE LOCK: prevents horizontal/vertical mismatch between map PNG and % coordinates */
@@ -77,15 +70,25 @@ export function RealMapCanvas({
       />
 
       {showCallouts &&
-        visibleCallouts.map((c) => (
-          <div
-            key={`${c.label}-${c.nx}-${c.ny}`}
-            style={{ left: `${c.nx * 100}%`, top: `${c.ny * 100}%` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 rounded bg-[#091118]/75 text-[10px] font-display uppercase tracking-wider text-[#ECE8E1]/70 whitespace-nowrap"
-          >
-            {c.label}
-          </div>
-        ))}
+        visibleCallouts.map((c) =>
+          c.isSite ? (
+            <div
+              key={`${c.label}-${c.nx}-${c.ny}`}
+              style={{ left: `${c.nx * 100}%`, top: `${c.ny * 100}%` }}
+              className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-2 py-0.5 rounded bg-[#FF4655]/85 border border-white/40 text-xs font-display font-bold text-white shadow"
+            >
+              {c.siteLetter} SITE
+            </div>
+          ) : (
+            <div
+              key={`${c.label}-${c.nx}-${c.ny}`}
+              style={{ left: `${c.nx * 100}%`, top: `${c.ny * 100}%` }}
+              className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 rounded bg-[#091118]/75 text-[10px] font-display uppercase tracking-wider text-[#ECE8E1]/70 whitespace-nowrap"
+            >
+              {c.label}
+            </div>
+          )
+        )}
 
       {/* SVG Layer: Light Agent-Colored Shaded AoE Regions + Accurate-Range Arrows */}
       <svg viewBox="0 0 1000 1000" className="absolute inset-0 w-full h-full pointer-events-none">

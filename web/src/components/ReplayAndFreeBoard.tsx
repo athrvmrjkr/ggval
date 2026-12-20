@@ -7,6 +7,7 @@ import {
   Bot,
   CheckCircle2,
   Crosshair,
+  ExternalLink,
   Hand,
   Move,
   Pause,
@@ -27,6 +28,7 @@ import {
   AGENT_COLORS,
   ALL_AGENTS,
   ALL_MAPS,
+  buildYouTubeVodUrl,
   CATEGORY_STYLE,
   formatAgentName,
   getAbilityIconUrl,
@@ -34,6 +36,7 @@ import {
   getAgentIconUrl,
   getMapImageUrl,
   getWeaponIconUrl,
+  selectVisibleCallouts,
   type AgentAbilityPreset,
   type MapTransformInfo,
 } from "@/lib/assets";
@@ -419,16 +422,15 @@ export function ReplayAndFreeBoard({
   }
 
   const displayMap = boardMode === "free" ? freeMap : activeReplay?.map ?? "ascent";
-  const callouts = React.useMemo(() => {
-    const raw = mapTransforms[displayMap]?.callouts ?? [];
-    const out: typeof raw = [];
-    for (const c of raw) {
-      if (!out.some((o) => Math.hypot(o.nx - c.nx, o.ny - c.ny) < 0.11)) {
-        out.push(c);
-      }
-    }
-    return out;
-  }, [mapTransforms, displayMap]);
+  const callouts = React.useMemo(
+    () => selectVisibleCallouts(mapTransforms[displayMap]?.callouts ?? []),
+    [mapTransforms, displayMap]
+  );
+
+  const activeMatchMeta = React.useMemo(
+    () => catalogMatches.find((m) => m.seriesId === activeReplay?.seriesId) ?? null,
+    [catalogMatches, activeReplay]
+  );
 
   const bombStatus = React.useMemo(() => {
     if (boardMode !== "replay" || !activeReplay) return null;
@@ -698,8 +700,9 @@ export function ReplayAndFreeBoard({
                 <span className="text-[10px] font-mono-num text-[#FF4655] uppercase">ATK</span>
               </div>
 
-              <div className="flex items-center gap-3 font-mono-num">
+              <div className="flex flex-wrap items-center gap-3 font-mono-num">
                 <span className="text-xs uppercase text-[#8B97A4]">
+                  {activeMatchMeta ? `${activeMatchMeta.scheduledStart.slice(0, 10)} · ${activeMatchMeta.event} · ` : ""}
                   {activeReplay.map.toUpperCase()} · ROUND {activeReplay.roundNumber}
                 </span>
                 <span className="px-2.5 py-0.5 bg-[#0B131B] border border-[rgba(236,232,225,0.18)] rounded-sm text-sm font-bold text-[#ECE8E1]">
@@ -718,6 +721,20 @@ export function ReplayAndFreeBoard({
                     {bombStatus.label}
                   </span>
                 )}
+                <a
+                  href={buildYouTubeVodUrl(
+                    activeMatchMeta?.teams ?? `${atkTeamName} vs ${defTeamName}`,
+                    activeMatchMeta?.event ?? "",
+                    activeReplay.map,
+                    activeMatchMeta?.scheduledStart
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 text-[11px] font-display uppercase bg-[#FF4655]/20 border border-[#FF4655]/60 text-[#ECE8E1] hover:bg-[#FF4655]/35 rounded-sm inline-flex items-center gap-1"
+                >
+                  Official VOD (YT)
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
 
               <div className="flex items-center gap-2">
@@ -762,15 +779,25 @@ export function ReplayAndFreeBoard({
                 />
 
                 {showCallouts &&
-                  callouts.map((c) => (
-                    <div
-                      key={`${c.label}-${c.nx}-${c.ny}`}
-                      style={{ left: `${c.nx * 100}%`, top: `${c.ny * 100}%` }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 rounded bg-[#091118]/75 text-[9px] font-display uppercase text-[#ECE8E1]/65 whitespace-nowrap"
-                    >
-                      {c.label}
-                    </div>
-                  ))}
+                  callouts.map((c) =>
+                    c.isSite ? (
+                      <div
+                        key={`${c.label}-${c.nx}-${c.ny}`}
+                        style={{ left: `${c.nx * 100}%`, top: `${c.ny * 100}%` }}
+                        className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-2 py-0.5 rounded bg-[#FF4655]/85 border border-white/40 text-xs font-display font-bold text-white shadow"
+                      >
+                        {c.siteLetter} SITE
+                      </div>
+                    ) : (
+                      <div
+                        key={`${c.label}-${c.nx}-${c.ny}`}
+                        style={{ left: `${c.nx * 100}%`, top: `${c.ny * 100}%` }}
+                        className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 rounded bg-[#091118]/75 text-[9px] font-display uppercase text-[#ECE8E1]/65 whitespace-nowrap"
+                      >
+                        {c.label}
+                      </div>
+                    )
+                  )}
 
                 <svg viewBox="0 0 1000 1000" className="absolute inset-0 w-full h-full pointer-events-none z-10">
                   {activeAbilities.map((ab, idx) => {
@@ -1255,15 +1282,25 @@ export function ReplayAndFreeBoard({
                 className="absolute inset-0 w-full h-full object-fill pointer-events-none opacity-92"
               />
               {showCallouts &&
-                callouts.map((c) => (
-                  <div
-                    key={`${c.label}-${c.nx}-${c.ny}`}
-                    style={{ left: `${c.nx * 100}%`, top: `${c.ny * 100}%` }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 rounded bg-[#091118]/75 text-[10px] font-display uppercase text-[#ECE8E1]/70 whitespace-nowrap"
-                  >
-                    {c.label}
-                  </div>
-                ))}
+                callouts.map((c) =>
+                  c.isSite ? (
+                    <div
+                      key={`${c.label}-${c.nx}-${c.ny}`}
+                      style={{ left: `${c.nx * 100}%`, top: `${c.ny * 100}%` }}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-2 py-0.5 rounded bg-[#FF4655]/85 border border-white/40 text-xs font-display font-bold text-white shadow"
+                    >
+                      {c.siteLetter} SITE
+                    </div>
+                  ) : (
+                    <div
+                      key={`${c.label}-${c.nx}-${c.ny}`}
+                      style={{ left: `${c.nx * 100}%`, top: `${c.ny * 100}%` }}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 rounded bg-[#091118]/75 text-[10px] font-display uppercase text-[#ECE8E1]/70 whitespace-nowrap"
+                    >
+                      {c.label}
+                    </div>
+                  )
+                )}
 
               <svg viewBox="0 0 1000 1000" className="absolute inset-0 w-full h-full pointer-events-none z-10">
                 <defs>
