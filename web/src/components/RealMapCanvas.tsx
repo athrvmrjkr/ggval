@@ -1,7 +1,15 @@
 "use client";
 
 import React from "react";
-import { CATEGORY_STYLE, formatAgentName, getAgentIconUrl, getMapImageUrl, type MapCallout } from "@/lib/assets";
+import {
+  AGENT_COLORS,
+  CATEGORY_STYLE,
+  formatAgentName,
+  getAbilityIconUrl,
+  getAgentIconUrl,
+  getMapImageUrl,
+  type MapCallout,
+} from "@/lib/assets";
 import type { CompactUtilityCluster, WeaponRecord } from "@/lib/types";
 
 interface RealMapCanvasProps {
@@ -10,6 +18,7 @@ interface RealMapCanvasProps {
   showCallouts?: boolean;
   clusters?: CompactUtilityCluster[];
   weaponRecords?: WeaponRecord[];
+  abilityManifest?: Record<string, { icon: string }>;
   timeWindow?: string;
   selectedCluster?: CompactUtilityCluster | null;
   onSelectCluster?: (c: CompactUtilityCluster) => void;
@@ -17,6 +26,7 @@ interface RealMapCanvasProps {
   onSelectWeapon?: (w: WeaponRecord) => void;
   showVectors?: boolean;
   mode?: "utility" | "operator";
+  maxPins?: number;
 }
 
 export function RealMapCanvas({
@@ -25,6 +35,7 @@ export function RealMapCanvas({
   showCallouts = true,
   clusters = [],
   weaponRecords = [],
+  abilityManifest = {},
   timeWindow = "0-20s",
   selectedCluster,
   onSelectCluster,
@@ -32,6 +43,7 @@ export function RealMapCanvas({
   onSelectWeapon,
   showVectors = true,
   mode = "utility",
+  maxPins = 26,
 }: RealMapCanvasProps) {
   const wKey =
     timeWindow === "40-70s" || timeWindow === "70s+"
@@ -41,32 +53,29 @@ export function RealMapCanvas({
         : timeWindow;
 
   const topClusters = React.useMemo(() => {
-    return [...clusters].sort((a, b) => b.h - a.h).slice(0, 65);
-  }, [clusters]);
+    return [...clusters].sort((a, b) => b.h - a.h).slice(0, maxPins);
+  }, [clusters, maxPins]);
 
-  // Deduplicate key callouts so map labels never overlap
   const visibleCallouts = React.useMemo(() => {
     const out: MapCallout[] = [];
     for (const c of callouts) {
-      const tooClose = out.some(
-        (o) => Math.hypot(o.nx - c.nx, o.ny - c.ny) < 0.11
-      );
-      if (!tooClose) out.push(c);
+      if (!out.some((o) => Math.hypot(o.nx - c.nx, o.ny - c.ny) < 0.11)) {
+        out.push(c);
+      }
     }
     return out;
   }, [callouts]);
 
   return (
-    <div className="relative w-full aspect-square max-h-[660px] bg-[#091118] border border-[rgba(236,232,225,0.14)] rounded-sm overflow-hidden select-none">
-      {/* Real VALORANT Minimap Image */}
+    /* TRUE SQUARE LOCK: prevents horizontal/vertical mismatch between map PNG and % coordinates */
+    <div className="relative w-full max-w-[640px] aspect-square mx-auto bg-[#091118] border border-[rgba(236,232,225,0.14)] rounded-sm overflow-hidden select-none">
       <img
         src={getMapImageUrl(mapName)}
         alt={`${mapName} official minimap`}
         draggable={false}
-        className="absolute inset-0 w-full h-full object-contain pointer-events-none opacity-90"
+        className="absolute inset-0 w-full h-full object-fill pointer-events-none opacity-92"
       />
 
-      {/* Official Callout Labels (subtle, non-intrusive) */}
       {showCallouts &&
         visibleCallouts.map((c) => (
           <div
@@ -78,16 +87,16 @@ export function RealMapCanvas({
           </div>
         ))}
 
-      {/* SVG Layer for Aim Vectors & Heat Halos */}
+      {/* SVG Layer: Light Agent-Colored Shaded AoE Regions + Accurate-Range Arrows */}
       <svg viewBox="0 0 1000 1000" className="absolute inset-0 w-full h-full pointer-events-none">
         <defs>
           <marker
-            id="cue-arrow"
+            id="cue-arrow-sm"
             viewBox="0 0 10 10"
             refX="7"
             refY="5"
-            markerWidth="5"
-            markerHeight="5"
+            markerWidth="4.5"
+            markerHeight="4.5"
             orient="auto-start-reverse"
           >
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#ECE8E1" fillOpacity="0.85" />
@@ -96,21 +105,41 @@ export function RealMapCanvas({
 
         {mode === "utility" &&
           topClusters.map((c, idx) => {
-            const st = CATEGORY_STYLE[c.cat] ?? CATEGORY_STYLE.placeable_sentinel;
+            const agColor = AGENT_COLORS[c.a] ?? (CATEGORY_STYLE[c.cat]?.color ?? "#00AEEF");
             const cx = c.cx * 1000;
             const cy = c.cy * 1000;
             const px = c.px * 1000;
             const py = c.py * 1000;
+            const aoePx = Math.max(18, Math.min(95, (c.rad ?? 0.035) * 1000));
             const isSel = selectedCluster === c;
+            const isCorridor = c.shp === "corridor";
+
             return (
-              <g key={`vec-${idx}`}>
-                <circle
-                  cx={px}
-                  cy={py}
-                  r={isSel ? 34 : 22}
-                  fill={st.color}
-                  fillOpacity={isSel ? 0.28 : 0.14}
-                />
+              <g key={`aoe-${idx}`}>
+                {isCorridor ? (
+                  <line
+                    x1={cx}
+                    y1={cy}
+                    x2={px}
+                    y2={py}
+                    stroke={agColor}
+                    strokeWidth={aoePx * 0.9}
+                    strokeOpacity={isSel ? 0.34 : 0.16}
+                    strokeLinecap="round"
+                  />
+                ) : (
+                  <circle
+                    cx={px}
+                    cy={py}
+                    r={aoePx}
+                    fill={agColor}
+                    fillOpacity={isSel ? 0.32 : 0.15}
+                    stroke={agColor}
+                    strokeOpacity={isSel ? 0.85 : 0.35}
+                    strokeWidth={isSel ? 2 : 1}
+                  />
+                )}
+
                 {showVectors && Math.hypot(px - cx, py - cy) > 14 && (
                   <>
                     <line
@@ -118,19 +147,19 @@ export function RealMapCanvas({
                       y1={cy}
                       x2={px}
                       y2={py}
-                      stroke={st.color}
-                      strokeWidth={isSel ? 3 : 1.8}
-                      strokeOpacity={isSel ? 0.95 : 0.6}
-                      strokeDasharray="5 4"
-                      markerEnd="url(#cue-arrow)"
+                      stroke={agColor}
+                      strokeWidth={isSel ? 2.5 : 1.6}
+                      strokeOpacity={isSel ? 0.95 : 0.65}
+                      strokeDasharray="4 3"
+                      markerEnd="url(#cue-arrow-sm)"
                     />
                     <circle
                       cx={cx}
                       cy={cy}
-                      r={4}
+                      r={3.5}
                       fill="#091118"
-                      stroke={st.color}
-                      strokeWidth="2"
+                      stroke={agColor}
+                      strokeWidth="1.8"
                     />
                   </>
                 )}
@@ -139,36 +168,38 @@ export function RealMapCanvas({
           })}
       </svg>
 
-      {/* Real Agent Face Markers (Utility Mode) */}
+      {/* Utility Mode Pins: Official Ability Icon + Agent Color Ring (Gold for Ultimates!) */}
       {mode === "utility" &&
         topClusters.map((c, idx) => {
-          const st = CATEGORY_STYLE[c.cat] ?? CATEGORY_STYLE.placeable_sentinel;
+          const agColor = c.ult ? "#FACC15" : AGENT_COLORS[c.a] ?? "#00AEEF";
+          const iconUrl =
+            getAbilityIconUrl(c.ab, c.a, abilityManifest) ?? getAgentIconUrl(c.a);
           const isSel = selectedCluster === c;
           return (
             <button
-              key={`pin-${c.gi}-${c.ab}-${idx}`}
+              key={`ab-pin-${c.gi}-${c.ab}-${idx}`}
               type="button"
               onClick={() => onSelectCluster?.(c)}
-              title={`${c.p} (${formatAgentName(c.a)}) · ${c.abn} @ ${c.c} (${c.h} casts across ${c.rc} rounds)`}
+              title={`${c.abn} (${formatAgentName(c.a)} · ${c.p}) @ ${c.c} — ${c.h} casts across ${c.rc} rounds`}
               style={{
                 left: `${c.px * 100}%`,
                 top: `${c.py * 100}%`,
-                borderColor: isSel ? "#ECE8E1" : st.color,
+                borderColor: isSel ? "#FFFFFF" : agColor,
               }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-[#0F1923] shadow-lg transition-transform hover:scale-125 hover:z-20 cursor-pointer ${
+              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-[#091118]/95 p-1 shadow-lg transition-transform hover:scale-125 hover:z-20 cursor-pointer ${
                 isSel ? "w-9 h-9 z-20 ring-2 ring-white/60 scale-110" : "w-7 h-7 z-10"
               }`}
             >
               <img
-                src={getAgentIconUrl(c.a)}
-                alt={c.a}
+                src={iconUrl}
+                alt={c.abn}
                 draggable={false}
-                className="w-full h-full rounded-full object-cover"
+                className="w-full h-full object-contain"
               />
               {c.h > 1 && (
                 <span
-                  style={{ backgroundColor: st.color }}
-                  className="absolute -bottom-1 -right-1 px-1 min-w-[16px] h-4 rounded-full text-[9px] font-mono-num font-bold text-[#0F1923] flex items-center justify-center border border-[#0F1923]"
+                  style={{ backgroundColor: agColor }}
+                  className="absolute -bottom-1 -right-1 px-1 min-w-[15px] h-4 rounded-full text-[9px] font-mono-num font-bold text-[#091118] flex items-center justify-center border border-[#091118]"
                 >
                   {c.h}
                 </span>
@@ -177,9 +208,9 @@ export function RealMapCanvas({
           );
         })}
 
-      {/* Real Agent Face Markers (Operator / Sniper Mode) */}
+      {/* Operator Mode Pins: Real Agent Face Markers */}
       {mode === "operator" &&
-        weaponRecords.slice(0, 120).map((r, idx) => {
+        weaponRecords.slice(0, 60).map((r, idx) => {
           const win = r.windows[wKey] ?? Object.values(r.windows)[0];
           if (!win) return null;
           const isAgg = win.posture === "Aggressive Forward";
@@ -194,9 +225,9 @@ export function RealMapCanvas({
               style={{
                 left: `${win.nx * 100}%`,
                 top: `${win.ny * 100}%`,
-                borderColor: isSel ? "#ECE8E1" : ringColor,
+                borderColor: isSel ? "#FFFFFF" : ringColor,
               }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-[#0F1923] shadow-lg transition-transform hover:scale-125 hover:z-20 cursor-pointer ${
+              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-[#091118] shadow-lg transition-transform hover:scale-125 hover:z-20 cursor-pointer ${
                 isSel ? "w-9 h-9 z-20 scale-110" : "w-7 h-7 z-10"
               }`}
             >
@@ -210,7 +241,6 @@ export function RealMapCanvas({
           );
         })}
 
-      {/* Top-left minimal map badge */}
       <div className="absolute top-3 left-3 px-2.5 py-1 bg-[#091118]/85 border border-[rgba(236,232,225,0.16)] rounded-sm pointer-events-none">
         <span className="text-xs font-display uppercase tracking-widest text-[#ECE8E1]">
           {mapName}

@@ -8,13 +8,14 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from etl.ability_catalog import WEAPON_TIERS, classify_ability
+from etl.ability_catalog import ALL_TRACKED_WEAPONS, WEAPON_TIERS, classify_ability
 from etl.map_geometry import (
     MAP_BOUNDS,
     classify_time_bucket,
     infer_callout_zone,
     normalize_point,
     project_aim_point,
+    scale_cm_to_norm,
 )
 from etl.streamer import GridStreamer
 
@@ -217,6 +218,7 @@ class ParsedRound:
     samples: list[tuple[float, dict[str, PlayerSnapshot]]] = field(default_factory=list)
     ability_events: list[dict[str, Any]] = field(default_factory=list)
     kill_events: list[dict[str, Any]] = field(default_factory=list)
+    damage_events: list[dict[str, Any]] = field(default_factory=list)
     item_events: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -230,6 +232,7 @@ class ParsedGame:
     teams: list[dict[str, Any]] = field(default_factory=list)
     rounds: list[ParsedRound] = field(default_factory=list)
     final_player_totals: dict[str, dict[str, Any]] = field(default_factory=dict)
+    weapon_damage_acc: dict[tuple[str, str], dict[str, int]] = field(default_factory=dict)
     rolled_back: bool = False
 
 
@@ -405,6 +408,11 @@ def parse_series_telemetry(
                                         "assists": int(p.get("killAssistsGiven") or 0),
                                         "headshots": int(p.get("headshots") or 0),
                                         "damageDealt": int(p.get("damageDealt") or 0),
+                                        "weaponKills": {
+                                            str(wk).lower(): int(wv or 0)
+                                            for wk, wv in (p.get("weaponKills") or {}).items()
+                                            if wv
+                                        },
                                     }
 
             # Identify active game for this event
@@ -486,7 +494,7 @@ def parse_series_telemetry(
                 snaps = _snapshot_players_from_game(current_game_dict)
                 psnap = snaps.get(pid)
                 agent = psnap.agent if psnap else ""
-                category, pretty_ab, proj_cm = classify_ability(ab_id, agent)
+                category, pretty_ab, proj_cm, aoe_shape, aoe_cm, duration_s, is_ult = classify_ability(ab_id, agent)
 
                 cast = casts_by_event_id.get(str(ev.get("id") or ""))
                 pos_dict, view_dict, low_rate = (None, None, False)
@@ -523,6 +531,10 @@ def parse_series_telemetry(
                         "abilityId": ab_id,
                         "abilityName": pretty_ab,
                         "category": category,
+                        "aoeShape": aoe_shape,
+                        "aoeRadiusNorm": scale_cm_to_norm(pg.map_name, aoe_cm),
+                        "durationSec": duration_s,
+                        "isUltimate": is_ult,
                         "castNx": cast_pt.nx,
                         "castNy": cast_pt.ny,
                         "projNx": proj_pt.nx,
@@ -532,8 +544,81 @@ def parse_series_telemetry(
                         "quality": quality,
                         "lowRate": low_rate,
                         "duringFreeze": rnd.freeze_end_ts is None,
+                        "affectedPlayers": [],
                     }
                 )
+
+            elif etype == "player-damaged-player":
+                actor_obj = ev.get("actor") or {}
+                target_obj = ev.get("target") or {}
+                shooter_id = str(actor_obj.get("id") or "")
+                victim_id = str(target_obj.get("id") or "")
+                a_delta = (actor_obj.get("stateDelta") or {}).get("game") or {}
+                t_delta = (target_obj.get("stateDelta") or {}).get("game") or {}
+
+                sources = a_delta.get("damageDealtSources") or []
+                src_name = str((sources[0].get("source") or {}).get("name") or "").lower() if sources else ""
+                targets = a_delta.get("damageDealtTargets") or []
+                hitbox = str((targets[0].get("target") or {}).get("name") or "body").lower() if targets else "body"
+                dmg = int(a_delta.get("damageDealt") or abs(int(t_delta.get("currentHealth") or 0)))
+
+                if dmg > 0 and shooter_id and victim_id:
+                    snaps = _snapshot_players_from_game(current_game_dict)
+                    s_snap = snaps.get(shooter_id)
+                    v_snap = snaps.get(victim_id)
+                    s_pos = ((actor_obj.get("state") or {}).get("game") or {}).get("position") or (
+                        {"x": s_snap.x, "y": s_snap.y} if s_snap else None
+                    )
+                    v_pos = ((target_obj.get("state") or {}).get("game") or {}).get("position") or (
+                        {"x": v_snap.x, "y": v_snap.y} if v_snap else None
+                    )
+                    s_pt = normalize_point(pg.map_name, float(s_pos["x"]), float(s_pos["y"]), bounds_override=pg.bounds) if s_pos else None
+                    v_pt = normalize_point(pg.map_name, float(v_pos["x"]), float(v_pos["y"]), bounds_override=pg.bounds) if v_pos else None
+                    source = src_name or (s_snap.equipped_weapon if s_snap else "unknown")
+
+                    rnd.damage_events.append(
+                        {
+                            "t": round(elapsed_s, 2),
+                            "shooterId": shooter_id,
+                            "shooterName": s_snap.name if s_snap else shooter_id,
+                            "shooterSide": s_snap.side if s_snap else "",
+                            "victimId": victim_id,
+                            "victimName": v_snap.name if v_snap else victim_id,
+                            "victimSide": v_snap.side if v_snap else "",
+                            "source": source,
+                            "hitbox": hitbox,
+                            "damage": dmg,
+                            "shooterNx": s_pt.nx if s_pt else None,
+                            "shooterNy": s_pt.ny if s_pt else None,
+                            "victimNx": v_pt.nx if v_pt else None,
+                            "victimNy": v_pt.ny if v_pt else None,
+                        }
+                    )
+
+                    if source in ALL_TRACKED_WEAPONS:
+                        w_acc = pg.weapon_damage_acc.setdefault(
+                            (shooter_id, source), {"damage": 0, "headshots": 0, "hits": 0}
+                        )
+                        w_acc["damage"] += dmg
+                        w_acc["hits"] += 1
+                        if hitbox == "head":
+                            w_acc["headshots"] += 1
+                    else:
+                        # Link ability damage directly to recent matching ability cast
+                        for ab_ev in reversed(rnd.ability_events):
+                            if ab_ev["playerId"] == shooter_id and (
+                                ab_ev["abilityId"] == source or source in ab_ev["abilityId"]
+                            ):
+                                if not any(ap["playerId"] == victim_id for ap in ab_ev["affectedPlayers"]):
+                                    ab_ev["affectedPlayers"].append(
+                                        {
+                                            "playerId": victim_id,
+                                            "playerName": v_snap.name if v_snap else victim_id,
+                                            "side": v_snap.side if v_snap else "",
+                                            "reason": f"-{dmg} HP ({hitbox})",
+                                        }
+                                    )
+                                break
 
             elif etype == "player-killed-player":
                 killer_id = str((ev.get("actor") or {}).get("id") or "")
@@ -560,6 +645,30 @@ def parse_series_telemetry(
                         "victimNy": v_pt.ny if v_pt else None,
                     }
                 )
+                # Link kill assists back to recent teammate utility (flash/recon/stun/trap)
+                assists = (((ev.get("actor") or {}).get("state") or {}).get("game") or {}).get(
+                    "killAssistsReceivedFromPlayer"
+                ) or []
+                for asst in assists:
+                    asst_pid = str(asst.get("playerId") or "")
+                    if not asst_pid:
+                        continue
+                    for ab_ev in reversed(rnd.ability_events):
+                        if (
+                            ab_ev["playerId"] == asst_pid
+                            and 0 <= (elapsed_s - ab_ev["t"]) <= 6.0
+                            and ab_ev["category"] in ("flash", "recon", "stall", "placeable_sentinel")
+                        ):
+                            if not any(ap["playerId"] == victim_id for ap in ab_ev["affectedPlayers"]):
+                                ab_ev["affectedPlayers"].append(
+                                    {
+                                        "playerId": victim_id,
+                                        "playerName": v_snap.name if v_snap else victim_id,
+                                        "side": v_snap.side if v_snap else "",
+                                        "reason": "assist on kill",
+                                    }
+                                )
+                            break
 
             elif etype in ("player-pickedUp-item", "player-dropped-item"):
                 pid = str((ev.get("actor") or {}).get("id") or "")
@@ -617,6 +726,7 @@ def reconstruct_round_timeline(game: ParsedGame, rnd: ParsedRound) -> dict[str, 
             "frames": [],
             "abilityEvents": rnd.ability_events,
             "killEvents": rnd.kill_events,
+            "damageEvents": rnd.damage_events,
         }
 
     # Sort samples by t
@@ -688,4 +798,5 @@ def reconstruct_round_timeline(game: ParsedGame, rnd: ParsedRound) -> dict[str, 
         "frames": frames,
         "abilityEvents": rnd.ability_events,
         "killEvents": rnd.kill_events,
+        "damageEvents": rnd.damage_events,
     }

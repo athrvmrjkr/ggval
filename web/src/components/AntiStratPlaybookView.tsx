@@ -31,8 +31,7 @@ export function AntiStratPlaybookView({
           GGVAL // PRE-MATCH TACTICAL COACH BRIEF
         </h1>
         <p className="text-sm text-slate-700">
-          Scope: {filters.selfScoutMode ? `Cloud9 Self-Scout (${filters.team})` : filters.team} · Map:{" "}
-          {filters.map.toUpperCase()} · Side: {filters.side.toUpperCase()}
+          Team: {filters.team} · Map: {filters.map.toUpperCase()} · Side: {filters.side.toUpperCase()}
         </p>
       </div>
 

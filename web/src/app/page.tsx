@@ -16,6 +16,7 @@ import {
   filterPlayerStats,
   filterTeamStats,
   filterUtilityClusters,
+  filterWeaponMastery,
   filterWeaponRecords,
 } from "@/lib/filterEngine";
 import type {
@@ -26,7 +27,7 @@ import type {
   ScoutingSummary,
 } from "@/lib/types";
 
-type TabId = "utility" | "operator" | "stats" | "antistrat" | "replay";
+type TabId = "utility" | "operator" | "stats" | "tendencies" | "replay";
 
 export default function HomePage() {
   const [tab, setTab] = React.useState<TabId>("utility");
@@ -37,6 +38,7 @@ export default function HomePage() {
   const [clusters, setClusters] = React.useState<CompactUtilityCluster[]>([]);
   const [demoReplays, setDemoReplays] = React.useState<RoundReplay[]>([]);
   const [mapTransforms, setMapTransforms] = React.useState<Record<string, MapTransformInfo>>({});
+  const [abilityManifest, setAbilityManifest] = React.useState<Record<string, { icon: string }>>({});
   const [loadingCore, setLoadingCore] = React.useState(true);
   const [loadingClusters, setLoadingClusters] = React.useState(true);
 
@@ -44,23 +46,26 @@ export default function HomePage() {
     let alive = true;
     async function loadCore() {
       try {
-        const [sumRes, catRes, repRes, trRes] = await Promise.all([
+        const [sumRes, catRes, repRes, trRes, abRes] = await Promise.all([
           fetch("/data/scouting_summary.json"),
           fetch("/data/catalog.json"),
           fetch("/data/demo_replays.json"),
           fetch("/assets/map_transforms.json"),
+          fetch("/assets/abilities_manifest.json"),
         ]);
-        const [sumJson, catJson, repJson, trJson] = await Promise.all([
+        const [sumJson, catJson, repJson, trJson, abJson] = await Promise.all([
           sumRes.json(),
           catRes.json(),
           repRes.json(),
           trRes.json(),
+          abRes.json(),
         ]);
         if (!alive) return;
         setSummary(sumJson);
         setCatalog(catJson);
         setDemoReplays(repJson.replays ?? []);
         setMapTransforms(trJson);
+        setAbilityManifest(abJson.abilities ?? {});
       } finally {
         if (alive) setLoadingCore(false);
       }
@@ -136,6 +141,11 @@ export default function HomePage() {
     [summary, filters]
   );
 
+  const filteredWeaponMastery = React.useMemo(
+    () => filterWeaponMastery(summary?.weaponMastery ?? [], filters),
+    [summary, filters]
+  );
+
   const sampledStats = React.useMemo(
     () => countSampledRounds(summary?.roundDenominators ?? [], filters),
     [summary, filters]
@@ -160,7 +170,7 @@ export default function HomePage() {
                 GGVAL
               </span>
               <span className="ml-2 text-xs text-[#8B97A4] hidden sm:inline">
-                VALORANT Tactical Scouting & Coach Board
+                VALORANT Scouting, Stats & Replay Board
               </span>
             </div>
           </div>
@@ -170,25 +180,25 @@ export default function HomePage() {
               active={tab === "utility"}
               onClick={() => setTab("utility")}
               icon={<Radar className="w-3.5 h-3.5" />}
-              label="Map Scout"
+              label="Utility Map"
             />
             <TabButton
               active={tab === "operator"}
               onClick={() => setTab("operator")}
               icon={<Crosshair className="w-3.5 h-3.5" />}
-              label="Operator"
+              label="Sniper Positions"
             />
             <TabButton
               active={tab === "stats"}
               onClick={() => setTab("stats")}
               icon={<BarChart3 className="w-3.5 h-3.5" />}
-              label="Team & Player Stats"
+              label="Stats & Weapons"
             />
             <TabButton
-              active={tab === "antistrat"}
-              onClick={() => setTab("antistrat")}
+              active={tab === "tendencies"}
+              onClick={() => setTab("tendencies")}
               icon={<Swords className="w-3.5 h-3.5" />}
-              label="Anti-Strats"
+              label="Team Tendencies"
             />
             <TabButton
               active={tab === "replay"}
@@ -211,12 +221,9 @@ export default function HomePage() {
             players={players}
             agents={agents}
             abilitiesForAgent={abilitiesForAgent}
+            abilityManifest={abilityManifest}
             catalogMatches={catalog?.matches ?? []}
             showUtilityControls={tab === "utility"}
-            onPrintBrief={() => {
-              setTab("antistrat");
-              window.setTimeout(() => window.print(), 150);
-            }}
           />
         )}
 
@@ -233,7 +240,7 @@ export default function HomePage() {
                 clusters={filteredClusters}
                 gamesMeta={gamesMeta}
                 mapTransforms={mapTransforms}
-                antiStrats={filteredAntiStrats}
+                abilityManifest={abilityManifest}
                 totalSampledRounds={sampledStats.rounds}
                 loadingClusters={loadingClusters}
               />
@@ -254,10 +261,11 @@ export default function HomePage() {
                 teamStats={filteredTeamStats}
                 playerStats={filteredPlayerStats}
                 weaponRecords={filteredWeapons}
+                weaponMastery={filteredWeaponMastery}
               />
             )}
 
-            {tab === "antistrat" && (
+            {tab === "tendencies" && (
               <AntiStratPlaybookView
                 insights={filteredAntiStrats}
                 filters={filters}
@@ -279,6 +287,8 @@ export default function HomePage() {
                 demoReplays={demoReplays}
                 catalogMatches={catalog?.matches ?? []}
                 mapTransforms={mapTransforms}
+                abilityManifest={abilityManifest}
+                teamRosters={summary?.teamRosters ?? {}}
               />
             )}
           </>

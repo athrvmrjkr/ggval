@@ -1,10 +1,15 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, CheckCircle2, Eye, MapPin } from "lucide-react";
+import { AlertTriangle, Eye, MapPin } from "lucide-react";
 import { RealMapCanvas } from "./RealMapCanvas";
-import { formatAgentName, getAgentIconUrl, type MapTransformInfo } from "@/lib/assets";
-import type { AntiStratInsight, CompactUtilityCluster, FilterState, GameMeta } from "@/lib/types";
+import {
+  formatAgentName,
+  getAbilityIconUrl,
+  getAgentIconUrl,
+  type MapTransformInfo,
+} from "@/lib/assets";
+import type { CompactUtilityCluster, FilterState, GameMeta } from "@/lib/types";
 
 interface UtilityRadarViewProps {
   filters: FilterState;
@@ -12,7 +17,7 @@ interface UtilityRadarViewProps {
   clusters: CompactUtilityCluster[];
   gamesMeta: GameMeta[];
   mapTransforms: Record<string, MapTransformInfo>;
-  antiStrats: AntiStratInsight[];
+  abilityManifest: Record<string, { icon: string }>;
   totalSampledRounds: number;
   loadingClusters: boolean;
 }
@@ -23,7 +28,7 @@ export function UtilityRadarView({
   clusters,
   gamesMeta,
   mapTransforms,
-  antiStrats,
+  abilityManifest,
   totalSampledRounds,
   loadingClusters,
 }: UtilityRadarViewProps) {
@@ -63,21 +68,17 @@ export function UtilityRadarView({
     return Array.from(s).sort();
   }, [clusters, gamesMeta]);
 
-  const mapInsights = React.useMemo(
-    () => antiStrats.filter((a) => a.map === activeMap).slice(0, 4),
-    [antiStrats, activeMap]
-  );
-
   const zoneRankings = React.useMemo(() => {
     const agg = new Map<
       string,
-      { callout: string; agent: string; ability: string; hits: number; rounds: number }
+      { callout: string; agent: string; abilityId: string; ability: string; hits: number; rounds: number }
     >();
     for (const c of mapClusters) {
-      const k = `${c.c}::${c.a}::${c.abn}`;
+      const k = `${c.c}::${c.a}::${c.ab}`;
       const cur = agg.get(k) ?? {
         callout: c.c,
         agent: c.a,
+        abilityId: c.ab,
         ability: c.abn,
         hits: 0,
         rounds: 0,
@@ -88,7 +89,7 @@ export function UtilityRadarView({
     }
     return Array.from(agg.values())
       .sort((a, b) => b.hits - a.hits)
-      .slice(0, 6);
+      .slice(0, 8);
   }, [mapClusters]);
 
   const selectedMeta = selectedCluster ? gamesMeta[selectedCluster.gi] : null;
@@ -96,7 +97,6 @@ export function UtilityRadarView({
 
   return (
     <div className="space-y-4">
-      {/* Clean Map Toggle & Visual Overlay Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {(availableMaps.length > 0 ? availableMaps : ["ascent", "lotus", "haven"]).map((m) => (
@@ -140,50 +140,59 @@ export function UtilityRadarView({
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
-            Aim Arrows: {showVectors ? "ON" : "OFF"}
+            Range Arrows: {showVectors ? "ON" : "OFF"}
           </button>
         </div>
       </div>
 
       {loadingClusters ? (
         <div className="p-12 text-center border border-[rgba(236,232,225,0.12)] bg-[#16222F]/70 font-mono-num text-sm text-[#8B97A4]">
-          Loading VALORANT tactical telemetry...
+          Loading VALORANT utility data...
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Hero Real Map Canvas */}
           <div className="lg:col-span-7">
             <RealMapCanvas
               mapName={activeMap}
               callouts={callouts}
               showCallouts={showCallouts}
               clusters={mapClusters}
+              abilityManifest={abilityManifest}
               selectedCluster={selectedCluster}
               onSelectCluster={setSelectedCluster}
               showVectors={showVectors}
               mode="utility"
+              maxPins={26}
             />
           </div>
 
-          {/* Clean Single-Column Insight & Evidence Panel */}
           <div className="lg:col-span-5 space-y-4">
-            {/* Clicked Pin Detail OR Quick Summary */}
+            {/* Clicked Ability Detail Card */}
             <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 space-y-3">
               {selectedCluster && selectedMeta ? (
                 <>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <img
-                        src={getAgentIconUrl(selectedCluster.a)}
-                        alt={selectedCluster.a}
-                        className="w-11 h-11 rounded-full border-2 border-[#FF4655] object-cover"
+                        src={
+                          getAbilityIconUrl(selectedCluster.ab, selectedCluster.a, abilityManifest) ??
+                          getAgentIconUrl(selectedCluster.a)
+                        }
+                        alt={selectedCluster.abn}
+                        className="w-10 h-10 rounded-full border-2 border-[#00AEEF] bg-[#0F1923] p-1 object-contain"
                       />
                       <div>
                         <div className="text-base font-display uppercase font-bold text-[#ECE8E1]">
-                          {selectedCluster.p} · {formatAgentName(selectedCluster.a)}
+                          {selectedCluster.abn} {selectedCluster.ult ? "★ ULT" : ""}
                         </div>
-                        <div className="text-xs text-[#8B97A4]">
-                          {selectedCluster.abn} @ <strong className="text-[#ECE8E1]">{selectedCluster.c}</strong>
+                        <div className="text-xs text-[#8B97A4] flex items-center gap-1.5">
+                          <img
+                            src={getAgentIconUrl(selectedCluster.a)}
+                            alt={selectedCluster.a}
+                            className="w-4 h-4 rounded-full"
+                          />
+                          {selectedCluster.p} ({formatAgentName(selectedCluster.a)}) · @{" "}
+                          <strong className="text-[#ECE8E1]">{selectedCluster.c}</strong>
                         </div>
                       </div>
                     </div>
@@ -206,7 +215,7 @@ export function UtilityRadarView({
                   {selectedCluster.lr && (
                     <div className="flex items-center gap-2 text-[11px] text-[#F59E0B] bg-[#F59E0B]/10 px-2.5 py-1.5 rounded-sm">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      1 Hz VCT Americas 2025 sampling (lower micro-precision)
+                      1 Hz VCT Americas 2025 sampling (approximate micro-coordinates)
                     </div>
                   )}
                 </>
@@ -214,18 +223,17 @@ export function UtilityRadarView({
                 <div className="flex items-center gap-2.5 text-xs text-[#8B97A4]">
                   <MapPin className="w-4 h-4 text-[#00AEEF] shrink-0" />
                   <span>
-                    Click any <strong className="text-[#ECE8E1]">agent face</strong> on the{" "}
-                    {activeMap.toUpperCase()} map to see who threw it, exact match evidence, and timing.
+                    Showing top 26 utility hotspots on {activeMap.toUpperCase()}. Filter by Match or Agent above, or click any ability icon for details.
                   </span>
                 </div>
               )}
             </div>
 
-            {/* Most Frequent Setups (Clear Plain-English List) */}
+            {/* Clean Setup Frequency List */}
             <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-display uppercase tracking-widest text-[#ECE8E1]">
-                  Top {activeMap.toUpperCase()} Setups
+                  Top {activeMap.toUpperCase()} Utility Placements
                 </h3>
                 <span className="text-[11px] font-mono-num text-[#8B97A4]">
                   {totalSampledRounds} rounds
@@ -233,60 +241,45 @@ export function UtilityRadarView({
               </div>
 
               {zoneRankings.length === 0 ? (
-                <p className="text-xs text-[#8B97A4]">No setups match the current filters.</p>
+                <p className="text-xs text-[#8B97A4]">
+                  No utility casts match the current filters on {activeMap.toUpperCase()}.
+                </p>
               ) : (
-                <div className="space-y-2.5">
-                  {zoneRankings.map((zr) => (
-                    <div
-                      key={`${zr.callout}-${zr.agent}-${zr.ability}`}
-                      className="flex items-center justify-between gap-2 bg-[#0F1923] px-3 py-2 rounded-sm"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <img
-                          src={getAgentIconUrl(zr.agent)}
-                          alt={zr.agent}
-                          className="w-7 h-7 rounded-full border border-[rgba(236,232,225,0.25)] shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <div className="text-xs font-semibold text-[#ECE8E1] truncate">
-                            {zr.callout}
-                          </div>
-                          <div className="text-[11px] text-[#8B97A4] truncate">
-                            {formatAgentName(zr.agent)} · {zr.ability}
+                <div className="space-y-2">
+                  {zoneRankings.map((zr) => {
+                    const icon =
+                      getAbilityIconUrl(zr.abilityId, zr.agent, abilityManifest) ??
+                      getAgentIconUrl(zr.agent);
+                    return (
+                      <div
+                        key={`${zr.callout}-${zr.agent}-${zr.abilityId}`}
+                        className="flex items-center justify-between gap-2 bg-[#0F1923] px-3 py-2 rounded-sm"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <img
+                            src={icon}
+                            alt={zr.ability}
+                            className="w-6 h-6 rounded-full border border-[rgba(236,232,225,0.2)] p-0.5 bg-[#16222F] shrink-0 object-contain"
+                          />
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-[#ECE8E1] truncate">
+                              {zr.ability} @ {zr.callout}
+                            </div>
+                            <div className="text-[11px] text-[#8B97A4] truncate">
+                              {formatAgentName(zr.agent)}
+                            </div>
                           </div>
                         </div>
+                        <div className="text-right font-mono-num text-xs shrink-0">
+                          <span className="text-[#ECE8E1] font-bold">{zr.hits}</span>
+                          <span className="text-[#8B97A4]"> ({zr.rounds}r)</span>
+                        </div>
                       </div>
-                      <div className="text-right font-mono-num text-xs shrink-0">
-                        <span className="text-[#ECE8E1] font-bold">{zr.hits}</span>
-                        <span className="text-[#8B97A4]"> ({zr.rounds}r)</span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
-
-            {/* Key Evidence Takeaways for This Map */}
-            {mapInsights.length > 0 && (
-              <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 space-y-2.5">
-                <h3 className="text-xs font-display uppercase tracking-widest text-[#00AEEF]">
-                  Coach Takeaways ({activeMap.toUpperCase()})
-                </h3>
-                {mapInsights.map((ins) => (
-                  <div
-                    key={ins.id}
-                    className="bg-[#0F1923] p-3 rounded-sm border-l-2 border-[#FF4655] space-y-1"
-                  >
-                    <div className="text-xs font-semibold text-[#ECE8E1]">{ins.claim}</div>
-                    <div className="text-[11px] font-mono-num text-[#14B8A6] flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      {ins.evidence}
-                    </div>
-                    <div className="text-[11px] text-[#8B97A4]">{ins.counterPlay}</div>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       )}

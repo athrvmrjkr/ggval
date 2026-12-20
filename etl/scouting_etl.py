@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
-from etl.ability_catalog import HIGH_IMPACT_WEAPONS
+from etl.ability_catalog import ALL_TRACKED_WEAPONS, HIGH_IMPACT_WEAPONS
 from etl.map_geometry import classify_posture, infer_callout_zone, normalize_point
 from etl.replay_engine import ParsedGame, ParsedRound
 
@@ -149,6 +149,9 @@ def extract_game_scouting(
                     "abilityId": ab["abilityId"],
                     "abilityName": ab["abilityName"],
                     "category": ab["category"],
+                    "aoeShape": ab.get("aoeShape", "circle"),
+                    "aoeRadiusNorm": ab.get("aoeRadiusNorm", 0.03),
+                    "isUltimate": bool(ab.get("isUltimate", False)),
                     "castNx": ab["castNx"],
                     "castNy": ab["castNy"],
                     "projNx": ab["projNx"],
@@ -238,8 +241,9 @@ def extract_game_scouting(
                 }
             )
 
-    # Finalized player match stats
+    # Finalized player match stats & all-gun weapon mastery
     player_stats: list[dict[str, Any]] = []
+    weapon_mastery: list[dict[str, Any]] = []
     for pid, ptot in game.final_player_totals.items():
         r_cnt = player_rounds.get(pid) or valid_rounds_played or 1
         kills = int(ptot.get("kills") or 0)
@@ -272,6 +276,37 @@ def extract_game_scouting(
             }
         )
 
+        w_kills_map = ptot.get("weaponKills") or {}
+        seen_w = set(w_kills_map.keys()) | {
+            w for (p_k, w) in game.weapon_damage_acc.keys() if p_k == pid
+        }
+        for w in seen_w:
+            if w not in ALL_TRACKED_WEAPONS:
+                continue
+            acc = game.weapon_damage_acc.get((pid, w), {})
+            wk = int(w_kills_map.get(w, 0))
+            wd = int(acc.get("damage", 0))
+            wh = int(acc.get("hits", 0))
+            whs = int(acc.get("headshots", 0))
+            if wk > 0 or wd > 0:
+                weapon_mastery.append(
+                    {
+                        "seriesId": game.series_id,
+                        "gameId": game.game_id,
+                        "map": game.map_name,
+                        "year": year,
+                        "event": event_name,
+                        "teamName": ptot["teamName"],
+                        "playerName": ptot["playerName"],
+                        "agent": ptot["agent"],
+                        "weapon": w,
+                        "kills": wk,
+                        "damage": wd,
+                        "hits": wh,
+                        "headshots": whs,
+                    }
+                )
+
     return {
         "seriesId": game.series_id,
         "gameId": game.game_id,
@@ -298,4 +333,5 @@ def extract_game_scouting(
         "weaponRecords": weapon_records,
         "teamStats": list(team_stat_acc.values()),
         "playerStats": player_stats,
+        "weaponMastery": weapon_mastery,
     }

@@ -84,6 +84,9 @@ def aggregate_utility_clusters(
                 "ab": ev["abilityId"],
                 "abn": ev["abilityName"],
                 "cat": ev["category"],
+                "shp": ev.get("aoeShape", "circle"),
+                "rad": ev.get("aoeRadiusNorm", 0.03),
+                "ult": bool(ev.get("isUltimate", False)),
                 "tb": ev["timeBucket"],
                 "c": ev["callout"],
                 "cx": b_cx,
@@ -168,6 +171,7 @@ def _process_one_series(
     denoms: list[dict[str, Any]] = []
     t_stats: list[dict[str, Any]] = []
     p_stats: list[dict[str, Any]] = []
+    w_mastery: list[dict[str, Any]] = []
     demo_replay = None
 
     for pg in parsed_games:
@@ -177,11 +181,11 @@ def _process_one_series(
         denoms.extend(sc["roundDenominators"])
         t_stats.extend(sc["teamStats"])
         p_stats.extend(sc["playerStats"])
+        w_mastery.extend(sc["weaponMastery"])
         if demo_replay is None and pg.rounds:
-            # Prefer a round with bomb plant or >6 abilities for rich demo
             best_rnd = max(
                 (r for r in pg.rounds if r.samples),
-                key=lambda r: len(r.ability_events) + (10 if r.bomb_planted_s else 0),
+                key=lambda r: len(r.ability_events) + len(r.damage_events) + (10 if r.bomb_planted_s else 0),
                 default=None,
             )
             if best_rnd is not None:
@@ -194,6 +198,7 @@ def _process_one_series(
         "roundDenominators": denoms,
         "teamStats": t_stats,
         "playerStats": p_stats,
+        "weaponMastery": w_mastery,
         "demoReplay": demo_replay,
     }
 
@@ -240,6 +245,7 @@ def main() -> None:
     all_denoms: list[dict[str, Any]] = []
     all_team_stats: list[dict[str, Any]] = []
     all_player_stats: list[dict[str, Any]] = []
+    all_weapon_mastery: list[dict[str, Any]] = []
     demo_replays: list[dict[str, Any]] = []
     processed_ids: list[str] = []
 
@@ -258,6 +264,7 @@ def main() -> None:
                 all_denoms.extend(res["roundDenominators"])
                 all_team_stats.extend(res["teamStats"])
                 all_player_stats.extend(res["playerStats"])
+                all_weapon_mastery.extend(res["weaponMastery"])
                 if res["demoReplay"] and ("Cloud9" in next((r["teams"] for r in targets if r["series_id"] == sid), "")):
                     if len(demo_replays) < 3:
                         demo_replays.append(res["demoReplay"])
@@ -295,6 +302,18 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    # Build team -> latest 5-player roster map for Free Mode presets
+    roster_acc: dict[str, dict[str, str]] = {}
+    for ps in all_player_stats:
+        tname = ps["teamName"]
+        if tname not in roster_acc:
+            roster_acc[tname] = {}
+        roster_acc[tname][ps["playerName"]] = ps["agent"]
+    team_rosters = {
+        tname: [{"name": pname, "agent": ag} for pname, ag in list(pmap.items())[:5]]
+        for tname, pmap in sorted(roster_acc.items())
+    }
+
     summary = {
         "meta": {
             "scope": args.scope,
@@ -305,12 +324,15 @@ def main() -> None:
             "antiStratCount": len(antistrats),
             "teamStatCount": len(all_team_stats),
             "playerStatCount": len(all_player_stats),
+            "weaponMasteryCount": len(all_weapon_mastery),
         },
         "gamesMeta": games_meta,
         "roundDenominators": all_denoms,
         "weaponRecords": all_weapons,
         "teamStats": all_team_stats,
         "playerStats": all_player_stats,
+        "weaponMastery": all_weapon_mastery,
+        "teamRosters": team_rosters,
         "antiStrats": antistrats,
     }
     (out_dir / "scouting_summary.json").write_text(

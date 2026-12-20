@@ -1,0 +1,1774 @@
+{
+  "roles": {
+    "initiator": "/assets/roles/initiator.png",
+    "sentinel": "/assets/roles/sentinel.png",
+    "duelist": "/assets/roles/duelist.png",
+    "controller": "/assets/roles/controller.png"
+  },
+  "abilities": {
+    "wingman": {
+      "id": "wingman",
+      "displayName": "Wingman",
+      "agent": "gekko",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/gekko_wingman.png"
+    },
+    "gekko:wingman": {
+      "id": "wingman",
+      "displayName": "Wingman",
+      "agent": "gekko",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/gekko_wingman.png"
+    },
+    "dizzy": {
+      "id": "dizzy",
+      "displayName": "Dizzy",
+      "agent": "gekko",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/gekko_dizzy.png"
+    },
+    "gekko:dizzy": {
+      "id": "dizzy",
+      "displayName": "Dizzy",
+      "agent": "gekko",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/gekko_dizzy.png"
+    },
+    "mosh-pit": {
+      "id": "mosh-pit",
+      "displayName": "Mosh Pit",
+      "agent": "gekko",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/gekko_mosh-pit.png"
+    },
+    "gekko:mosh-pit": {
+      "id": "mosh-pit",
+      "displayName": "Mosh Pit",
+      "agent": "gekko",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/gekko_mosh-pit.png"
+    },
+    "thrash": {
+      "id": "thrash",
+      "displayName": "Thrash",
+      "agent": "gekko",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/gekko_thrash.png"
+    },
+    "gekko:thrash": {
+      "id": "thrash",
+      "displayName": "Thrash",
+      "agent": "gekko",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/gekko_thrash.png"
+    },
+    "seize": {
+      "id": "seize",
+      "displayName": "Seize",
+      "agent": "fade",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/fade_seize.png"
+    },
+    "fade:seize": {
+      "id": "seize",
+      "displayName": "Seize",
+      "agent": "fade",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/fade_seize.png"
+    },
+    "haunt": {
+      "id": "haunt",
+      "displayName": "Haunt",
+      "agent": "fade",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/fade_haunt.png"
+    },
+    "fade:haunt": {
+      "id": "haunt",
+      "displayName": "Haunt",
+      "agent": "fade",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/fade_haunt.png"
+    },
+    "prowler": {
+      "id": "prowler",
+      "displayName": "Prowler",
+      "agent": "fade",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/fade_prowler.png"
+    },
+    "fade:prowler": {
+      "id": "prowler",
+      "displayName": "Prowler",
+      "agent": "fade",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/fade_prowler.png"
+    },
+    "nightfall": {
+      "id": "nightfall",
+      "displayName": "Nightfall",
+      "agent": "fade",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/fade_nightfall.png"
+    },
+    "fade:nightfall": {
+      "id": "nightfall",
+      "displayName": "Nightfall",
+      "agent": "fade",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/fade_nightfall.png"
+    },
+    "flashpoint": {
+      "id": "flashpoint",
+      "displayName": "Flashpoint",
+      "agent": "breach",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/breach_flashpoint.png"
+    },
+    "breach:flashpoint": {
+      "id": "flashpoint",
+      "displayName": "Flashpoint",
+      "agent": "breach",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/breach_flashpoint.png"
+    },
+    "fault-line": {
+      "id": "fault-line",
+      "displayName": "Fault Line",
+      "agent": "breach",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/breach_fault-line.png"
+    },
+    "breach:fault-line": {
+      "id": "fault-line",
+      "displayName": "Fault Line",
+      "agent": "breach",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/breach_fault-line.png"
+    },
+    "aftershock": {
+      "id": "aftershock",
+      "displayName": "Aftershock",
+      "agent": "breach",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/breach_aftershock.png"
+    },
+    "breach:aftershock": {
+      "id": "aftershock",
+      "displayName": "Aftershock",
+      "agent": "breach",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/breach_aftershock.png"
+    },
+    "rolling-thunder": {
+      "id": "rolling-thunder",
+      "displayName": "Rolling Thunder",
+      "agent": "breach",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/breach_rolling-thunder.png"
+    },
+    "breach:rolling-thunder": {
+      "id": "rolling-thunder",
+      "displayName": "Rolling Thunder",
+      "agent": "breach",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/breach_rolling-thunder.png"
+    },
+    "sonic-sensor": {
+      "id": "sonic-sensor",
+      "displayName": "Sonic Sensor",
+      "agent": "deadlock",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/deadlock_sonic-sensor.png"
+    },
+    "deadlock:sonic-sensor": {
+      "id": "sonic-sensor",
+      "displayName": "Sonic Sensor",
+      "agent": "deadlock",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/deadlock_sonic-sensor.png"
+    },
+    "barrier-mesh": {
+      "id": "barrier-mesh",
+      "displayName": "Barrier Mesh",
+      "agent": "deadlock",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/deadlock_barrier-mesh.png"
+    },
+    "deadlock:barrier-mesh": {
+      "id": "barrier-mesh",
+      "displayName": "Barrier Mesh",
+      "agent": "deadlock",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/deadlock_barrier-mesh.png"
+    },
+    "gravnet": {
+      "id": "gravnet",
+      "displayName": "GravNet",
+      "agent": "deadlock",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/deadlock_gravnet.png"
+    },
+    "deadlock:gravnet": {
+      "id": "gravnet",
+      "displayName": "GravNet",
+      "agent": "deadlock",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/deadlock_gravnet.png"
+    },
+    "annihilation": {
+      "id": "annihilation",
+      "displayName": "Annihilation",
+      "agent": "deadlock",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/deadlock_annihilation.png"
+    },
+    "deadlock:annihilation": {
+      "id": "annihilation",
+      "displayName": "Annihilation",
+      "agent": "deadlock",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/deadlock_annihilation.png"
+    },
+    "guided-salvo": {
+      "id": "guided-salvo",
+      "displayName": "Guided Salvo",
+      "agent": "tejo",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/tejo_guided-salvo.png"
+    },
+    "tejo:guided-salvo": {
+      "id": "guided-salvo",
+      "displayName": "Guided Salvo",
+      "agent": "tejo",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/tejo_guided-salvo.png"
+    },
+    "special-delivery": {
+      "id": "special-delivery",
+      "displayName": "Special Delivery",
+      "agent": "tejo",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/tejo_special-delivery.png"
+    },
+    "tejo:special-delivery": {
+      "id": "special-delivery",
+      "displayName": "Special Delivery",
+      "agent": "tejo",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/tejo_special-delivery.png"
+    },
+    "armageddon": {
+      "id": "armageddon",
+      "displayName": "Armageddon",
+      "agent": "tejo",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/tejo_armageddon.png"
+    },
+    "tejo:armageddon": {
+      "id": "armageddon",
+      "displayName": "Armageddon",
+      "agent": "tejo",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/tejo_armageddon.png"
+    },
+    "stealth-drone": {
+      "id": "stealth-drone",
+      "displayName": "Stealth Drone",
+      "agent": "tejo",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/tejo_stealth-drone.png"
+    },
+    "tejo:stealth-drone": {
+      "id": "stealth-drone",
+      "displayName": "Stealth Drone",
+      "agent": "tejo",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/tejo_stealth-drone.png"
+    },
+    "blast-pack": {
+      "id": "blast-pack",
+      "displayName": "Blast Pack",
+      "agent": "raze",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/raze_blast-pack.png"
+    },
+    "raze:blast-pack": {
+      "id": "blast-pack",
+      "displayName": "Blast Pack",
+      "agent": "raze",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/raze_blast-pack.png"
+    },
+    "paint-shells": {
+      "id": "paint-shells",
+      "displayName": "Paint Shells",
+      "agent": "raze",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/raze_paint-shells.png"
+    },
+    "raze:paint-shells": {
+      "id": "paint-shells",
+      "displayName": "Paint Shells",
+      "agent": "raze",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/raze_paint-shells.png"
+    },
+    "boom-bot": {
+      "id": "boom-bot",
+      "displayName": "Boom Bot",
+      "agent": "raze",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/raze_boom-bot.png"
+    },
+    "raze:boom-bot": {
+      "id": "boom-bot",
+      "displayName": "Boom Bot",
+      "agent": "raze",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/raze_boom-bot.png"
+    },
+    "showstopper": {
+      "id": "showstopper",
+      "displayName": "Showstopper",
+      "agent": "raze",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/raze_showstopper.png"
+    },
+    "raze:showstopper": {
+      "id": "showstopper",
+      "displayName": "Showstopper",
+      "agent": "raze",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/raze_showstopper.png"
+    },
+    "rendezvous": {
+      "id": "rendezvous",
+      "displayName": "Rendezvous",
+      "agent": "chamber",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/chamber_rendezvous.png"
+    },
+    "chamber:rendezvous": {
+      "id": "rendezvous",
+      "displayName": "Rendezvous",
+      "agent": "chamber",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/chamber_rendezvous.png"
+    },
+    "trademark": {
+      "id": "trademark",
+      "displayName": "Trademark",
+      "agent": "chamber",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/chamber_trademark.png"
+    },
+    "chamber:trademark": {
+      "id": "trademark",
+      "displayName": "Trademark",
+      "agent": "chamber",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/chamber_trademark.png"
+    },
+    "headhunter": {
+      "id": "headhunter",
+      "displayName": "Headhunter",
+      "agent": "chamber",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/chamber_headhunter.png"
+    },
+    "chamber:headhunter": {
+      "id": "headhunter",
+      "displayName": "Headhunter",
+      "agent": "chamber",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/chamber_headhunter.png"
+    },
+    "tour-de-force": {
+      "id": "tour-de-force",
+      "displayName": "Tour De Force",
+      "agent": "chamber",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/chamber_tour-de-force.png"
+    },
+    "chamber:tour-de-force": {
+      "id": "tour-de-force",
+      "displayName": "Tour De Force",
+      "agent": "chamber",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/chamber_tour-de-force.png"
+    },
+    "frag-ment": {
+      "id": "frag-ment",
+      "displayName": "FRAG/ment",
+      "agent": "kay/o",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/kay-o_frag-ment.png"
+    },
+    "kay/o:frag-ment": {
+      "id": "frag-ment",
+      "displayName": "FRAG/ment",
+      "agent": "kay/o",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/kay-o_frag-ment.png"
+    },
+    "flash-drive": {
+      "id": "flash-drive",
+      "displayName": "FLASH/drive",
+      "agent": "kay/o",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/kay-o_flash-drive.png"
+    },
+    "kay/o:flash-drive": {
+      "id": "flash-drive",
+      "displayName": "FLASH/drive",
+      "agent": "kay/o",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/kay-o_flash-drive.png"
+    },
+    "zero-point": {
+      "id": "zero-point",
+      "displayName": "ZERO/point",
+      "agent": "kay/o",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/kay-o_zero-point.png"
+    },
+    "kay/o:zero-point": {
+      "id": "zero-point",
+      "displayName": "ZERO/point",
+      "agent": "kay/o",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/kay-o_zero-point.png"
+    },
+    "null-cmd": {
+      "id": "null-cmd",
+      "displayName": "NULL/cmd",
+      "agent": "kay/o",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/kay-o_null-cmd.png"
+    },
+    "kay/o:null-cmd": {
+      "id": "null-cmd",
+      "displayName": "NULL/cmd",
+      "agent": "kay/o",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/kay-o_null-cmd.png"
+    },
+    "trailblazer": {
+      "id": "trailblazer",
+      "displayName": "Trailblazer",
+      "agent": "skye",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/skye_trailblazer.png"
+    },
+    "skye:trailblazer": {
+      "id": "trailblazer",
+      "displayName": "Trailblazer",
+      "agent": "skye",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/skye_trailblazer.png"
+    },
+    "guiding-light": {
+      "id": "guiding-light",
+      "displayName": "Guiding Light",
+      "agent": "skye",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/skye_guiding-light.png"
+    },
+    "skye:guiding-light": {
+      "id": "guiding-light",
+      "displayName": "Guiding Light",
+      "agent": "skye",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/skye_guiding-light.png"
+    },
+    "regrowth": {
+      "id": "regrowth",
+      "displayName": "Regrowth",
+      "agent": "skye",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/skye_regrowth.png"
+    },
+    "skye:regrowth": {
+      "id": "regrowth",
+      "displayName": "Regrowth",
+      "agent": "skye",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/skye_regrowth.png"
+    },
+    "seekers": {
+      "id": "seekers",
+      "displayName": "Seekers",
+      "agent": "skye",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/skye_seekers.png"
+    },
+    "skye:seekers": {
+      "id": "seekers",
+      "displayName": "Seekers",
+      "agent": "skye",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/skye_seekers.png"
+    },
+    "cyber-cage": {
+      "id": "cyber-cage",
+      "displayName": "Cyber Cage",
+      "agent": "cypher",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/cypher_cyber-cage.png"
+    },
+    "cypher:cyber-cage": {
+      "id": "cyber-cage",
+      "displayName": "Cyber Cage",
+      "agent": "cypher",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/cypher_cyber-cage.png"
+    },
+    "spycam": {
+      "id": "spycam",
+      "displayName": "Spycam",
+      "agent": "cypher",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/cypher_spycam.png"
+    },
+    "cypher:spycam": {
+      "id": "spycam",
+      "displayName": "Spycam",
+      "agent": "cypher",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/cypher_spycam.png"
+    },
+    "trapwire": {
+      "id": "trapwire",
+      "displayName": "Trapwire",
+      "agent": "cypher",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/cypher_trapwire.png"
+    },
+    "cypher:trapwire": {
+      "id": "trapwire",
+      "displayName": "Trapwire",
+      "agent": "cypher",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/cypher_trapwire.png"
+    },
+    "neural-theft": {
+      "id": "neural-theft",
+      "displayName": "Neural Theft",
+      "agent": "cypher",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/cypher_neural-theft.png"
+    },
+    "cypher:neural-theft": {
+      "id": "neural-theft",
+      "displayName": "Neural Theft",
+      "agent": "cypher",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/cypher_neural-theft.png"
+    },
+    "shock-bolt": {
+      "id": "shock-bolt",
+      "displayName": "Shock Bolt",
+      "agent": "sova",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/sova_shock-bolt.png"
+    },
+    "sova:shock-bolt": {
+      "id": "shock-bolt",
+      "displayName": "Shock Bolt",
+      "agent": "sova",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/sova_shock-bolt.png"
+    },
+    "recon-bolt": {
+      "id": "recon-bolt",
+      "displayName": "Recon Bolt",
+      "agent": "sova",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/sova_recon-bolt.png"
+    },
+    "sova:recon-bolt": {
+      "id": "recon-bolt",
+      "displayName": "Recon Bolt",
+      "agent": "sova",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/sova_recon-bolt.png"
+    },
+    "owl-drone": {
+      "id": "owl-drone",
+      "displayName": "Owl Drone",
+      "agent": "sova",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/sova_owl-drone.png"
+    },
+    "sova:owl-drone": {
+      "id": "owl-drone",
+      "displayName": "Owl Drone",
+      "agent": "sova",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/sova_owl-drone.png"
+    },
+    "hunter-s-fury": {
+      "id": "hunter-s-fury",
+      "displayName": "Hunter's Fury",
+      "agent": "sova",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/sova_hunter-s-fury.png"
+    },
+    "sova:hunter-s-fury": {
+      "id": "hunter-s-fury",
+      "displayName": "Hunter's Fury",
+      "agent": "sova",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/sova_hunter-s-fury.png"
+    },
+    "m-pulse": {
+      "id": "m-pulse",
+      "displayName": "M-pulse",
+      "agent": "miks",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/miks_m-pulse.png"
+    },
+    "miks:m-pulse": {
+      "id": "m-pulse",
+      "displayName": "M-pulse",
+      "agent": "miks",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/miks_m-pulse.png"
+    },
+    "waveform": {
+      "id": "waveform",
+      "displayName": "Waveform",
+      "agent": "miks",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/miks_waveform.png"
+    },
+    "miks:waveform": {
+      "id": "waveform",
+      "displayName": "Waveform",
+      "agent": "miks",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/miks_waveform.png"
+    },
+    "harmonize": {
+      "id": "harmonize",
+      "displayName": "Harmonize",
+      "agent": "miks",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/miks_harmonize.png"
+    },
+    "miks:harmonize": {
+      "id": "harmonize",
+      "displayName": "Harmonize",
+      "agent": "miks",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/miks_harmonize.png"
+    },
+    "bassquake": {
+      "id": "bassquake",
+      "displayName": "Bassquake",
+      "agent": "miks",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/miks_bassquake.png"
+    },
+    "miks:bassquake": {
+      "id": "bassquake",
+      "displayName": "Bassquake",
+      "agent": "miks",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/miks_bassquake.png"
+    },
+    "nanoswarm": {
+      "id": "nanoswarm",
+      "displayName": "Nanoswarm",
+      "agent": "killjoy",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/killjoy_nanoswarm.png"
+    },
+    "killjoy:nanoswarm": {
+      "id": "nanoswarm",
+      "displayName": "Nanoswarm",
+      "agent": "killjoy",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/killjoy_nanoswarm.png"
+    },
+    "alarmbot": {
+      "id": "alarmbot",
+      "displayName": "ALARMBOT",
+      "agent": "killjoy",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/killjoy_alarmbot.png"
+    },
+    "killjoy:alarmbot": {
+      "id": "alarmbot",
+      "displayName": "ALARMBOT",
+      "agent": "killjoy",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/killjoy_alarmbot.png"
+    },
+    "turret": {
+      "id": "turret",
+      "displayName": "TURRET",
+      "agent": "killjoy",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/killjoy_turret.png"
+    },
+    "killjoy:turret": {
+      "id": "turret",
+      "displayName": "TURRET",
+      "agent": "killjoy",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/killjoy_turret.png"
+    },
+    "lockdown": {
+      "id": "lockdown",
+      "displayName": "Lockdown",
+      "agent": "killjoy",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/killjoy_lockdown.png"
+    },
+    "killjoy:lockdown": {
+      "id": "lockdown",
+      "displayName": "Lockdown",
+      "agent": "killjoy",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/killjoy_lockdown.png"
+    },
+    "high-tide": {
+      "id": "high-tide",
+      "displayName": "High Tide",
+      "agent": "harbor",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/harbor_high-tide.png"
+    },
+    "harbor:high-tide": {
+      "id": "high-tide",
+      "displayName": "High Tide",
+      "agent": "harbor",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/harbor_high-tide.png"
+    },
+    "storm-surge": {
+      "id": "storm-surge",
+      "displayName": "Storm Surge",
+      "agent": "harbor",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/harbor_storm-surge.png"
+    },
+    "harbor:storm-surge": {
+      "id": "storm-surge",
+      "displayName": "Storm Surge",
+      "agent": "harbor",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/harbor_storm-surge.png"
+    },
+    "cove": {
+      "id": "cove",
+      "displayName": "Cove",
+      "agent": "harbor",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/harbor_cove.png"
+    },
+    "harbor:cove": {
+      "id": "cove",
+      "displayName": "Cove",
+      "agent": "harbor",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/harbor_cove.png"
+    },
+    "reckoning": {
+      "id": "reckoning",
+      "displayName": "Reckoning",
+      "agent": "harbor",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/harbor_reckoning.png"
+    },
+    "harbor:reckoning": {
+      "id": "reckoning",
+      "displayName": "Reckoning",
+      "agent": "harbor",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/harbor_reckoning.png"
+    },
+    "shear": {
+      "id": "shear",
+      "displayName": "Shear",
+      "agent": "vyse",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/vyse_shear.png"
+    },
+    "vyse:shear": {
+      "id": "shear",
+      "displayName": "Shear",
+      "agent": "vyse",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/vyse_shear.png"
+    },
+    "arc-rose": {
+      "id": "arc-rose",
+      "displayName": "Arc Rose",
+      "agent": "vyse",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/vyse_arc-rose.png"
+    },
+    "vyse:arc-rose": {
+      "id": "arc-rose",
+      "displayName": "Arc Rose",
+      "agent": "vyse",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/vyse_arc-rose.png"
+    },
+    "razorvine": {
+      "id": "razorvine",
+      "displayName": "Razorvine",
+      "agent": "vyse",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/vyse_razorvine.png"
+    },
+    "vyse:razorvine": {
+      "id": "razorvine",
+      "displayName": "Razorvine",
+      "agent": "vyse",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/vyse_razorvine.png"
+    },
+    "steel-garden": {
+      "id": "steel-garden",
+      "displayName": "Steel Garden",
+      "agent": "vyse",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/vyse_steel-garden.png"
+    },
+    "vyse:steel-garden": {
+      "id": "steel-garden",
+      "displayName": "Steel Garden",
+      "agent": "vyse",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/vyse_steel-garden.png"
+    },
+    "poison-cloud": {
+      "id": "poison-cloud",
+      "displayName": "Poison Cloud",
+      "agent": "viper",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/viper_poison-cloud.png"
+    },
+    "viper:poison-cloud": {
+      "id": "poison-cloud",
+      "displayName": "Poison Cloud",
+      "agent": "viper",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/viper_poison-cloud.png"
+    },
+    "toxic-screen": {
+      "id": "toxic-screen",
+      "displayName": "Toxic Screen",
+      "agent": "viper",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/viper_toxic-screen.png"
+    },
+    "viper:toxic-screen": {
+      "id": "toxic-screen",
+      "displayName": "Toxic Screen",
+      "agent": "viper",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/viper_toxic-screen.png"
+    },
+    "snake-bite": {
+      "id": "snake-bite",
+      "displayName": "Snake Bite",
+      "agent": "viper",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/viper_snake-bite.png"
+    },
+    "viper:snake-bite": {
+      "id": "snake-bite",
+      "displayName": "Snake Bite",
+      "agent": "viper",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/viper_snake-bite.png"
+    },
+    "viper-s-pit": {
+      "id": "viper-s-pit",
+      "displayName": "Viper's Pit",
+      "agent": "viper",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/viper_viper-s-pit.png"
+    },
+    "viper:viper-s-pit": {
+      "id": "viper-s-pit",
+      "displayName": "Viper's Pit",
+      "agent": "viper",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/viper_viper-s-pit.png"
+    },
+    "flashbulb": {
+      "id": "flashbulb",
+      "displayName": "Flashbulb",
+      "agent": "hush",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/hush_flashbulb.png"
+    },
+    "hush:flashbulb": {
+      "id": "flashbulb",
+      "displayName": "Flashbulb",
+      "agent": "hush",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/hush_flashbulb.png"
+    },
+    "displacement": {
+      "id": "displacement",
+      "displayName": "Displacement",
+      "agent": "hush",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/hush_displacement.png"
+    },
+    "hush:displacement": {
+      "id": "displacement",
+      "displayName": "Displacement",
+      "agent": "hush",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/hush_displacement.png"
+    },
+    "flow": {
+      "id": "flow",
+      "displayName": "Flow",
+      "agent": "hush",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/hush_flow.png"
+    },
+    "hush:flow": {
+      "id": "flow",
+      "displayName": "Flow",
+      "agent": "hush",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/hush_flow.png"
+    },
+    "suspension": {
+      "id": "suspension",
+      "displayName": "Suspension",
+      "agent": "hush",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/hush_suspension.png"
+    },
+    "hush:suspension": {
+      "id": "suspension",
+      "displayName": "Suspension",
+      "agent": "hush",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/hush_suspension.png"
+    },
+    "telekinesis": {
+      "id": "telekinesis",
+      "displayName": "Telekinesis",
+      "agent": "hush",
+      "slot": "Passive",
+      "icon": "/assets/abilities/hush_telekinesis.png"
+    },
+    "hush:telekinesis": {
+      "id": "telekinesis",
+      "displayName": "Telekinesis",
+      "agent": "hush",
+      "slot": "Passive",
+      "icon": "/assets/abilities/hush_telekinesis.png"
+    },
+    "blaze": {
+      "id": "blaze",
+      "displayName": "Blaze",
+      "agent": "phoenix",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/phoenix_blaze.png"
+    },
+    "phoenix:blaze": {
+      "id": "blaze",
+      "displayName": "Blaze",
+      "agent": "phoenix",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/phoenix_blaze.png"
+    },
+    "hot-hands": {
+      "id": "hot-hands",
+      "displayName": "Hot Hands",
+      "agent": "phoenix",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/phoenix_hot-hands.png"
+    },
+    "phoenix:hot-hands": {
+      "id": "hot-hands",
+      "displayName": "Hot Hands",
+      "agent": "phoenix",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/phoenix_hot-hands.png"
+    },
+    "curveball": {
+      "id": "curveball",
+      "displayName": "Curveball",
+      "agent": "phoenix",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/phoenix_curveball.png"
+    },
+    "phoenix:curveball": {
+      "id": "curveball",
+      "displayName": "Curveball",
+      "agent": "phoenix",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/phoenix_curveball.png"
+    },
+    "run-it-back": {
+      "id": "run-it-back",
+      "displayName": "Run it Back",
+      "agent": "phoenix",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/phoenix_run-it-back.png"
+    },
+    "phoenix:run-it-back": {
+      "id": "run-it-back",
+      "displayName": "Run it Back",
+      "agent": "phoenix",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/phoenix_run-it-back.png"
+    },
+    "interceptor": {
+      "id": "interceptor",
+      "displayName": "Interceptor",
+      "agent": "veto",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/veto_interceptor.png"
+    },
+    "veto:interceptor": {
+      "id": "interceptor",
+      "displayName": "Interceptor",
+      "agent": "veto",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/veto_interceptor.png"
+    },
+    "crosscut": {
+      "id": "crosscut",
+      "displayName": "Crosscut",
+      "agent": "veto",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/veto_crosscut.png"
+    },
+    "veto:crosscut": {
+      "id": "crosscut",
+      "displayName": "Crosscut",
+      "agent": "veto",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/veto_crosscut.png"
+    },
+    "evolution": {
+      "id": "evolution",
+      "displayName": "Evolution",
+      "agent": "veto",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/veto_evolution.png"
+    },
+    "veto:evolution": {
+      "id": "evolution",
+      "displayName": "Evolution",
+      "agent": "veto",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/veto_evolution.png"
+    },
+    "chokehold": {
+      "id": "chokehold",
+      "displayName": "Chokehold",
+      "agent": "veto",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/veto_chokehold.png"
+    },
+    "veto:chokehold": {
+      "id": "chokehold",
+      "displayName": "Chokehold",
+      "agent": "veto",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/veto_chokehold.png"
+    },
+    "nova-pulse": {
+      "id": "nova-pulse",
+      "displayName": "Nova Pulse",
+      "agent": "astra",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/astra_nova-pulse.png"
+    },
+    "astra:nova-pulse": {
+      "id": "nova-pulse",
+      "displayName": "Nova Pulse",
+      "agent": "astra",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/astra_nova-pulse.png"
+    },
+    "nebula": {
+      "id": "nebula",
+      "displayName": "Nebula",
+      "agent": "astra",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/astra_nebula.png"
+    },
+    "astra:nebula": {
+      "id": "nebula",
+      "displayName": "Nebula",
+      "agent": "astra",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/astra_nebula.png"
+    },
+    "gravity-well": {
+      "id": "gravity-well",
+      "displayName": "Gravity Well",
+      "agent": "astra",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/astra_gravity-well.png"
+    },
+    "astra:gravity-well": {
+      "id": "gravity-well",
+      "displayName": "Gravity Well",
+      "agent": "astra",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/astra_gravity-well.png"
+    },
+    "cosmic-divide": {
+      "id": "cosmic-divide",
+      "displayName": "Cosmic Divide",
+      "agent": "astra",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/astra_cosmic-divide.png"
+    },
+    "astra:cosmic-divide": {
+      "id": "cosmic-divide",
+      "displayName": "Cosmic Divide",
+      "agent": "astra",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/astra_cosmic-divide.png"
+    },
+    "astral-form": {
+      "id": "astral-form",
+      "displayName": "Astral Form",
+      "agent": "astra",
+      "slot": "Passive",
+      "icon": "/assets/abilities/astra_astral-form.png"
+    },
+    "astra:astral-form": {
+      "id": "astral-form",
+      "displayName": "Astral Form",
+      "agent": "astra",
+      "slot": "Passive",
+      "icon": "/assets/abilities/astra_astral-form.png"
+    },
+    "stim-beacon": {
+      "id": "stim-beacon",
+      "displayName": "Stim Beacon",
+      "agent": "brimstone",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/brimstone_stim-beacon.png"
+    },
+    "brimstone:stim-beacon": {
+      "id": "stim-beacon",
+      "displayName": "Stim Beacon",
+      "agent": "brimstone",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/brimstone_stim-beacon.png"
+    },
+    "incendiary": {
+      "id": "incendiary",
+      "displayName": "Incendiary",
+      "agent": "brimstone",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/brimstone_incendiary.png"
+    },
+    "brimstone:incendiary": {
+      "id": "incendiary",
+      "displayName": "Incendiary",
+      "agent": "brimstone",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/brimstone_incendiary.png"
+    },
+    "sky-smoke": {
+      "id": "sky-smoke",
+      "displayName": "Sky Smoke",
+      "agent": "brimstone",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/brimstone_sky-smoke.png"
+    },
+    "brimstone:sky-smoke": {
+      "id": "sky-smoke",
+      "displayName": "Sky Smoke",
+      "agent": "brimstone",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/brimstone_sky-smoke.png"
+    },
+    "orbital-strike": {
+      "id": "orbital-strike",
+      "displayName": "Orbital Strike",
+      "agent": "brimstone",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/brimstone_orbital-strike.png"
+    },
+    "brimstone:orbital-strike": {
+      "id": "orbital-strike",
+      "displayName": "Orbital Strike",
+      "agent": "brimstone",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/brimstone_orbital-strike.png"
+    },
+    "undercut": {
+      "id": "undercut",
+      "displayName": "Undercut",
+      "agent": "iso",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/iso_undercut.png"
+    },
+    "iso:undercut": {
+      "id": "undercut",
+      "displayName": "Undercut",
+      "agent": "iso",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/iso_undercut.png"
+    },
+    "kill-contract": {
+      "id": "kill-contract",
+      "displayName": "Kill Contract",
+      "agent": "iso",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/iso_kill-contract.png"
+    },
+    "iso:kill-contract": {
+      "id": "kill-contract",
+      "displayName": "Kill Contract",
+      "agent": "iso",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/iso_kill-contract.png"
+    },
+    "double-tap": {
+      "id": "double-tap",
+      "displayName": "Double Tap",
+      "agent": "iso",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/iso_double-tap.png"
+    },
+    "iso:double-tap": {
+      "id": "double-tap",
+      "displayName": "Double Tap",
+      "agent": "iso",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/iso_double-tap.png"
+    },
+    "contingency": {
+      "id": "contingency",
+      "displayName": "Contingency",
+      "agent": "iso",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/iso_contingency.png"
+    },
+    "iso:contingency": {
+      "id": "contingency",
+      "displayName": "Contingency",
+      "agent": "iso",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/iso_contingency.png"
+    },
+    "pick-me-up": {
+      "id": "pick-me-up",
+      "displayName": "Pick-me-up",
+      "agent": "clove",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/clove_pick-me-up.png"
+    },
+    "clove:pick-me-up": {
+      "id": "pick-me-up",
+      "displayName": "Pick-me-up",
+      "agent": "clove",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/clove_pick-me-up.png"
+    },
+    "ruse": {
+      "id": "ruse",
+      "displayName": "Ruse",
+      "agent": "clove",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/clove_ruse.png"
+    },
+    "clove:ruse": {
+      "id": "ruse",
+      "displayName": "Ruse",
+      "agent": "clove",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/clove_ruse.png"
+    },
+    "not-dead-yet": {
+      "id": "not-dead-yet",
+      "displayName": "Not Dead Yet",
+      "agent": "clove",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/clove_not-dead-yet.png"
+    },
+    "clove:not-dead-yet": {
+      "id": "not-dead-yet",
+      "displayName": "Not Dead Yet",
+      "agent": "clove",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/clove_not-dead-yet.png"
+    },
+    "meddle": {
+      "id": "meddle",
+      "displayName": "Meddle",
+      "agent": "clove",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/clove_meddle.png"
+    },
+    "clove:meddle": {
+      "id": "meddle",
+      "displayName": "Meddle",
+      "agent": "clove",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/clove_meddle.png"
+    },
+    "high-gear": {
+      "id": "high-gear",
+      "displayName": "High Gear",
+      "agent": "neon",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/neon_high-gear.png"
+    },
+    "neon:high-gear": {
+      "id": "high-gear",
+      "displayName": "High Gear",
+      "agent": "neon",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/neon_high-gear.png"
+    },
+    "relay-bolt": {
+      "id": "relay-bolt",
+      "displayName": "Relay Bolt",
+      "agent": "neon",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/neon_relay-bolt.png"
+    },
+    "neon:relay-bolt": {
+      "id": "relay-bolt",
+      "displayName": "Relay Bolt",
+      "agent": "neon",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/neon_relay-bolt.png"
+    },
+    "fast-lane": {
+      "id": "fast-lane",
+      "displayName": "Fast Lane",
+      "agent": "neon",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/neon_fast-lane.png"
+    },
+    "neon:fast-lane": {
+      "id": "fast-lane",
+      "displayName": "Fast Lane",
+      "agent": "neon",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/neon_fast-lane.png"
+    },
+    "overdrive": {
+      "id": "overdrive",
+      "displayName": "Overdrive",
+      "agent": "neon",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/neon_overdrive.png"
+    },
+    "neon:overdrive": {
+      "id": "overdrive",
+      "displayName": "Overdrive",
+      "agent": "neon",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/neon_overdrive.png"
+    },
+    "fakeout": {
+      "id": "fakeout",
+      "displayName": "FAKEOUT",
+      "agent": "yoru",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/yoru_fakeout.png"
+    },
+    "yoru:fakeout": {
+      "id": "fakeout",
+      "displayName": "FAKEOUT",
+      "agent": "yoru",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/yoru_fakeout.png"
+    },
+    "blindside": {
+      "id": "blindside",
+      "displayName": "BLINDSIDE",
+      "agent": "yoru",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/yoru_blindside.png"
+    },
+    "yoru:blindside": {
+      "id": "blindside",
+      "displayName": "BLINDSIDE",
+      "agent": "yoru",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/yoru_blindside.png"
+    },
+    "gatecrash": {
+      "id": "gatecrash",
+      "displayName": "GATECRASH",
+      "agent": "yoru",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/yoru_gatecrash.png"
+    },
+    "yoru:gatecrash": {
+      "id": "gatecrash",
+      "displayName": "GATECRASH",
+      "agent": "yoru",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/yoru_gatecrash.png"
+    },
+    "dimensional-drift": {
+      "id": "dimensional-drift",
+      "displayName": "DIMENSIONAL DRIFT",
+      "agent": "yoru",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/yoru_dimensional-drift.png"
+    },
+    "yoru:dimensional-drift": {
+      "id": "dimensional-drift",
+      "displayName": "DIMENSIONAL DRIFT",
+      "agent": "yoru",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/yoru_dimensional-drift.png"
+    },
+    "refract": {
+      "id": "refract",
+      "displayName": "Refract",
+      "agent": "waylay",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/waylay_refract.png"
+    },
+    "waylay:refract": {
+      "id": "refract",
+      "displayName": "Refract",
+      "agent": "waylay",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/waylay_refract.png"
+    },
+    "saturate": {
+      "id": "saturate",
+      "displayName": "Saturate",
+      "agent": "waylay",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/waylay_saturate.png"
+    },
+    "waylay:saturate": {
+      "id": "saturate",
+      "displayName": "Saturate",
+      "agent": "waylay",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/waylay_saturate.png"
+    },
+    "lightspeed": {
+      "id": "lightspeed",
+      "displayName": "Lightspeed",
+      "agent": "waylay",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/waylay_lightspeed.png"
+    },
+    "waylay:lightspeed": {
+      "id": "lightspeed",
+      "displayName": "Lightspeed",
+      "agent": "waylay",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/waylay_lightspeed.png"
+    },
+    "convergent-paths": {
+      "id": "convergent-paths",
+      "displayName": "Convergent Paths",
+      "agent": "waylay",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/waylay_convergent-paths.png"
+    },
+    "waylay:convergent-paths": {
+      "id": "convergent-paths",
+      "displayName": "Convergent Paths",
+      "agent": "waylay",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/waylay_convergent-paths.png"
+    },
+    "slow-orb": {
+      "id": "slow-orb",
+      "displayName": "Slow Orb",
+      "agent": "sage",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/sage_slow-orb.png"
+    },
+    "sage:slow-orb": {
+      "id": "slow-orb",
+      "displayName": "Slow Orb",
+      "agent": "sage",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/sage_slow-orb.png"
+    },
+    "healing-orb": {
+      "id": "healing-orb",
+      "displayName": "Healing Orb",
+      "agent": "sage",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/sage_healing-orb.png"
+    },
+    "sage:healing-orb": {
+      "id": "healing-orb",
+      "displayName": "Healing Orb",
+      "agent": "sage",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/sage_healing-orb.png"
+    },
+    "barrier-orb": {
+      "id": "barrier-orb",
+      "displayName": "Barrier Orb",
+      "agent": "sage",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/sage_barrier-orb.png"
+    },
+    "sage:barrier-orb": {
+      "id": "barrier-orb",
+      "displayName": "Barrier Orb",
+      "agent": "sage",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/sage_barrier-orb.png"
+    },
+    "resurrection": {
+      "id": "resurrection",
+      "displayName": "Resurrection",
+      "agent": "sage",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/sage_resurrection.png"
+    },
+    "sage:resurrection": {
+      "id": "resurrection",
+      "displayName": "Resurrection",
+      "agent": "sage",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/sage_resurrection.png"
+    },
+    "devour": {
+      "id": "devour",
+      "displayName": "Devour",
+      "agent": "reyna",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/reyna_devour.png"
+    },
+    "reyna:devour": {
+      "id": "devour",
+      "displayName": "Devour",
+      "agent": "reyna",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/reyna_devour.png"
+    },
+    "dismiss": {
+      "id": "dismiss",
+      "displayName": "Dismiss",
+      "agent": "reyna",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/reyna_dismiss.png"
+    },
+    "reyna:dismiss": {
+      "id": "dismiss",
+      "displayName": "Dismiss",
+      "agent": "reyna",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/reyna_dismiss.png"
+    },
+    "leer": {
+      "id": "leer",
+      "displayName": "Leer",
+      "agent": "reyna",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/reyna_leer.png"
+    },
+    "reyna:leer": {
+      "id": "leer",
+      "displayName": "Leer",
+      "agent": "reyna",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/reyna_leer.png"
+    },
+    "empress": {
+      "id": "empress",
+      "displayName": "Empress",
+      "agent": "reyna",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/reyna_empress.png"
+    },
+    "reyna:empress": {
+      "id": "empress",
+      "displayName": "Empress",
+      "agent": "reyna",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/reyna_empress.png"
+    },
+    "paranoia": {
+      "id": "paranoia",
+      "displayName": "Paranoia",
+      "agent": "omen",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/omen_paranoia.png"
+    },
+    "omen:paranoia": {
+      "id": "paranoia",
+      "displayName": "Paranoia",
+      "agent": "omen",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/omen_paranoia.png"
+    },
+    "dark-cover": {
+      "id": "dark-cover",
+      "displayName": "Dark Cover",
+      "agent": "omen",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/omen_dark-cover.png"
+    },
+    "omen:dark-cover": {
+      "id": "dark-cover",
+      "displayName": "Dark Cover",
+      "agent": "omen",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/omen_dark-cover.png"
+    },
+    "shrouded-step": {
+      "id": "shrouded-step",
+      "displayName": "Shrouded Step",
+      "agent": "omen",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/omen_shrouded-step.png"
+    },
+    "omen:shrouded-step": {
+      "id": "shrouded-step",
+      "displayName": "Shrouded Step",
+      "agent": "omen",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/omen_shrouded-step.png"
+    },
+    "from-the-shadows": {
+      "id": "from-the-shadows",
+      "displayName": "From the Shadows",
+      "agent": "omen",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/omen_from-the-shadows.png"
+    },
+    "omen:from-the-shadows": {
+      "id": "from-the-shadows",
+      "displayName": "From the Shadows",
+      "agent": "omen",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/omen_from-the-shadows.png"
+    },
+    "updraft": {
+      "id": "updraft",
+      "displayName": "Updraft",
+      "agent": "jett",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/jett_updraft.png"
+    },
+    "jett:updraft": {
+      "id": "updraft",
+      "displayName": "Updraft",
+      "agent": "jett",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/jett_updraft.png"
+    },
+    "tailwind": {
+      "id": "tailwind",
+      "displayName": "Tailwind",
+      "agent": "jett",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/jett_tailwind.png"
+    },
+    "jett:tailwind": {
+      "id": "tailwind",
+      "displayName": "Tailwind",
+      "agent": "jett",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/jett_tailwind.png"
+    },
+    "cloudburst": {
+      "id": "cloudburst",
+      "displayName": "Cloudburst",
+      "agent": "jett",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/jett_cloudburst.png"
+    },
+    "jett:cloudburst": {
+      "id": "cloudburst",
+      "displayName": "Cloudburst",
+      "agent": "jett",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/jett_cloudburst.png"
+    },
+    "blade-storm": {
+      "id": "blade-storm",
+      "displayName": "Blade Storm",
+      "agent": "jett",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/jett_blade-storm.png"
+    },
+    "jett:blade-storm": {
+      "id": "blade-storm",
+      "displayName": "Blade Storm",
+      "agent": "jett",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/jett_blade-storm.png"
+    },
+    "drift": {
+      "id": "drift",
+      "displayName": "Drift",
+      "agent": "jett",
+      "slot": "Passive",
+      "icon": "/assets/abilities/jett_drift.png"
+    },
+    "jett:drift": {
+      "id": "drift",
+      "displayName": "Drift",
+      "agent": "jett",
+      "slot": "Passive",
+      "icon": "/assets/abilities/jett_drift.png"
+    },
+    "nebula-dissipate": {
+      "id": "nebula",
+      "displayName": "Nebula",
+      "agent": "astra",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/astra_nebula.png"
+    },
+    "hunter's-fury": {
+      "id": "hunter-s-fury",
+      "displayName": "Hunter's Fury",
+      "agent": "sova",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/sova_hunter-s-fury.png"
+    },
+    "viper's-pit": {
+      "id": "viper-s-pit",
+      "displayName": "Viper's Pit",
+      "agent": "viper",
+      "slot": "Ultimate",
+      "icon": "/assets/abilities/viper_viper-s-pit.png"
+    },
+    "zero/point": {
+      "id": "zero-point",
+      "displayName": "ZERO/point",
+      "agent": "kay/o",
+      "slot": "Ability2",
+      "icon": "/assets/abilities/kay-o_zero-point.png"
+    },
+    "flash/drive": {
+      "id": "flash-drive",
+      "displayName": "FLASH/drive",
+      "agent": "kay/o",
+      "slot": "Ability1",
+      "icon": "/assets/abilities/kay-o_flash-drive.png"
+    },
+    "frag/ment": {
+      "id": "frag-ment",
+      "displayName": "FRAG/ment",
+      "agent": "kay/o",
+      "slot": "Grenade",
+      "icon": "/assets/abilities/kay-o_frag-ment.png"
+    }
+  }
+}

@@ -4,7 +4,9 @@ import React from "react";
 import {
   ArrowRight,
   Bomb,
-  Eraser,
+  Bot,
+  CheckCircle2,
+  Crosshair,
   Hand,
   Move,
   Pause,
@@ -13,6 +15,7 @@ import {
   Radio,
   RotateCcw,
   Shield,
+  ShieldCheck,
   SkipBack,
   SkipForward,
   Sparkles,
@@ -21,20 +24,32 @@ import {
   User,
 } from "lucide-react";
 import {
+  AGENT_COLORS,
   ALL_AGENTS,
   ALL_MAPS,
   CATEGORY_STYLE,
   formatAgentName,
+  FREE_MODE_AGENT_ABILITIES,
+  getAbilityIconUrl,
   getAgentIconUrl,
   getMapImageUrl,
+  type AgentAbilityPreset,
   type MapTransformInfo,
 } from "@/lib/assets";
-import type { CatalogMatch, ReplayPlayerState, RoundReplay } from "@/lib/types";
+import { analyzeRoundTelemetry } from "@/lib/commentary";
+import type {
+  CatalogMatch,
+  ReplayAbilityEvent,
+  ReplayPlayerState,
+  RoundReplay,
+} from "@/lib/types";
 
 interface ReplayAndFreeBoardProps {
   demoReplays: RoundReplay[];
   catalogMatches: CatalogMatch[];
   mapTransforms: Record<string, MapTransformInfo>;
+  abilityManifest: Record<string, { icon: string }>;
+  teamRosters: Record<string, { name: string; agent: string }[]>;
 }
 
 interface FreeToken {
@@ -46,12 +61,23 @@ interface FreeToken {
   ny: number;
 }
 
+interface FreeTrap {
+  id: string;
+  abilityId: string;
+  abilityName: string;
+  agent: string;
+  icon: string;
+  color: string;
+  radiusNorm: number;
+  nx: number;
+  ny: number;
+}
+
 interface DrawStroke {
   id: string;
-  kind: "pen" | "arrow" | "marker";
+  kind: "pen" | "arrow";
   color: string;
   points: { nx: number; ny: number }[];
-  markerLabel?: string;
 }
 
 const DEFAULT_FREE_TOKENS: FreeToken[] = [
@@ -73,6 +99,8 @@ export function ReplayAndFreeBoard({
   demoReplays,
   catalogMatches,
   mapTransforms,
+  abilityManifest,
+  teamRosters,
 }: ReplayAndFreeBoardProps) {
   const [boardMode, setBoardMode] = React.useState<"replay" | "free">("replay");
 
@@ -84,7 +112,11 @@ export function ReplayAndFreeBoard({
   const [playing, setPlaying] = React.useState<boolean>(false);
   const [speed, setSpeed] = React.useState<number>(1);
   const [selectedPlayerId, setSelectedPlayerId] = React.useState<string | null>(null);
+  const [selectedAbility, setSelectedAbility] = React.useState<ReplayAbilityEvent | null>(null);
+  const [showCommentary, setShowCommentary] = React.useState<boolean>(false);
 
+  // Cascading Match Selector (Comp -> Match # -> Map -> Round #)
+  const [compFilter, setCompFilter] = React.useState<string>("all");
   const [selectedSeriesId, setSelectedSeriesId] = React.useState<string>(
     demoReplays[0]?.seriesId ?? catalogMatches[0]?.seriesId ?? ""
   );
@@ -96,18 +128,22 @@ export function ReplayAndFreeBoard({
   const [apiLoading, setApiLoading] = React.useState<boolean>(false);
   const [apiError, setApiError] = React.useState<string | null>(null);
 
-  // --- Free Mode (Coach Whiteboard) State ---
+  // --- Free Mode State ---
   const [freeMap, setFreeMap] = React.useState<string>(demoReplays[0]?.map ?? "ascent");
   const [freeTokens, setFreeTokens] = React.useState<FreeToken[]>(DEFAULT_FREE_TOKENS);
-  const [selectedFreeTokenId, setSelectedFreeTokenId] = React.useState<string>("a1");
-  const [freeTool, setFreeTool] = React.useState<"move" | "arrow" | "pen" | "marker">("move");
+  const [freeTraps, setFreeTraps] = React.useState<FreeTrap[]>([]);
+  const [selectedFreeTokenId, setSelectedFreeTokenId] = React.useState<string>("d1");
+  const [selectedTrapId, setSelectedTrapId] = React.useState<string | null>(null);
+  const [pendingAbility, setPendingAbility] = React.useState<AgentAbilityPreset | null>(null);
+  const [freeTool, setFreeTool] = React.useState<"move" | "arrow" | "pen" | "trap">("move");
   const [drawColor, setDrawColor] = React.useState<string>("#FF4655");
-  const [markerType, setMarkerType] = React.useState<string>("SMOKE");
   const [strokes, setStrokes] = React.useState<DrawStroke[]>([]);
   const [activeStroke, setActiveStroke] = React.useState<DrawStroke | null>(null);
   const [draggingTokenId, setDraggingTokenId] = React.useState<string | null>(null);
+  const [draggingTrapId, setDraggingTrapId] = React.useState<string | null>(null);
   const [showCallouts, setShowCallouts] = React.useState<boolean>(true);
-  const [notes, setNotes] = React.useState<string>("");
+  const [atkTeamPreset, setAtkTeamPreset] = React.useState<string>("custom");
+  const [defTeamPreset, setDefTeamPreset] = React.useState<string>("custom");
 
   const boardRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -117,6 +153,27 @@ export function ReplayAndFreeBoard({
       setFreeMap(demoReplays[0].map);
     }
   }, [demoReplays, activeReplay]);
+
+  // Keyboard Delete / Backspace removes selected trap or last stroke in Free Mode
+  React.useEffect(() => {
+    if (boardMode !== "free") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "Delete" || e.key === "Backspace") {
+        if (selectedTrapId) {
+          e.preventDefault();
+          setFreeTraps((prev) => prev.filter((t) => t.id !== selectedTrapId));
+          setSelectedTrapId(null);
+        } else if (strokes.length > 0) {
+          e.preventDefault();
+          setStrokes((prev) => prev.slice(0, -1));
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [boardMode, selectedTrapId, strokes.length]);
 
   React.useEffect(() => {
     if (!activeReplay || !playing || boardMode !== "replay") return;
@@ -133,6 +190,17 @@ export function ReplayAndFreeBoard({
     return () => window.clearInterval(timer);
   }, [playing, speed, activeReplay, boardMode]);
 
+  const comps = React.useMemo(
+    () => Array.from(new Set(catalogMatches.map((m) => m.event).filter(Boolean))).sort(),
+    [catalogMatches]
+  );
+
+  const compMatches = React.useMemo(() => {
+    return catalogMatches
+      .filter((m) => compFilter === "all" || m.event === compFilter)
+      .sort((a, b) => a.scheduledStart.localeCompare(b.scheduledStart));
+  }, [catalogMatches, compFilter]);
+
   const currentFrame = React.useMemo(() => {
     if (!activeReplay || activeReplay.frames.length === 0) return null;
     return (
@@ -147,15 +215,50 @@ export function ReplayAndFreeBoard({
     return players.find((p) => p.playerId === selectedPlayerId) ?? players[0];
   }, [players, selectedPlayerId]);
 
+  // Only show abilities currently active at second `t` (expire once duration finishes!)
   const activeAbilities = React.useMemo(() => {
     if (!activeReplay) return [];
-    return activeReplay.abilityEvents.filter((ab) => ab.t >= second - 2 && ab.t <= second + 0.8);
+    return activeReplay.abilityEvents.filter((ab) => {
+      const dur = ab.durationSec ?? 4.0;
+      return second >= Math.floor(ab.t) && second <= ab.t + dur;
+    });
   }, [activeReplay, second]);
 
-  const recentKills = React.useMemo(() => {
+  // Active gunshots near current second `t`
+  const activeShots = React.useMemo(() => {
     if (!activeReplay) return [];
-    return activeReplay.killEvents.filter((k) => k.t <= second).slice(-4).reverse();
+    return (activeReplay.damageEvents ?? []).filter(
+      (d) => d.t >= second - 1.2 && d.t <= second + 0.5
+    );
   }, [activeReplay, second]);
+
+  // Confirmed affected players (`*` star markers) from active abilities
+  const affectedPlayerReasons = React.useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const ab of activeAbilities) {
+      for (const ap of ab.affectedPlayers ?? []) {
+        const list = map.get(ap.playerId) ?? [];
+        list.push(`${ab.abilityName}: ${ap.reason}`);
+        map.set(ap.playerId, list);
+      }
+    }
+    return map;
+  }, [activeAbilities]);
+
+  // Selected player's full round damage log
+  const playerDamageLog = React.useMemo(() => {
+    if (!activeReplay || !inspectedPlayer) return { dealt: [], taken: [] };
+    const all = (activeReplay.damageEvents ?? []).filter((d) => d.t <= second);
+    return {
+      dealt: all.filter((d) => d.shooterId === inspectedPlayer.playerId),
+      taken: all.filter((d) => d.victimId === inspectedPlayer.playerId),
+    };
+  }, [activeReplay, inspectedPlayer, second]);
+
+  const roundCommentary = React.useMemo(() => {
+    if (!activeReplay || !showCommentary) return null;
+    return analyzeRoundTelemetry(activeReplay, inspectedPlayer?.playerId ?? null);
+  }, [activeReplay, showCommentary, inspectedPlayer]);
 
   function openSnapshotInFreeMode() {
     if (!activeReplay || !currentFrame) return;
@@ -177,29 +280,57 @@ export function ReplayAndFreeBoard({
     setBoardMode("free");
   }
 
+  function applyTeamPreset(side: "attacker" | "defender", teamName: string) {
+    if (side === "attacker") setAtkTeamPreset(teamName);
+    else setDefTeamPreset(teamName);
+    if (teamName === "custom") return;
+    const roster = teamRosters[teamName];
+    if (!roster || roster.length === 0) return;
+
+    let idx = 0;
+    setFreeTokens((prev) =>
+      prev.map((tk) => {
+        if (tk.side !== side) return tk;
+        const member = roster[idx % roster.length];
+        idx += 1;
+        return { ...tk, label: member.name, agent: member.agent || tk.agent };
+      })
+    );
+  }
+
   function getRelativeCoords(e: React.PointerEvent<HTMLElement>): { nx: number; ny: number } {
     const rect = boardRef.current?.getBoundingClientRect();
     if (!rect) return { nx: 0.5, ny: 0.5 };
-    const nx = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
-    const ny = Math.max(0.02, Math.min(0.98, (e.clientY - rect.top) / rect.height));
-    return { nx, ny };
+    return {
+      nx: Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width)),
+      ny: Math.max(0.02, Math.min(0.98, (e.clientY - rect.top) / rect.height)),
+    };
   }
 
   function handleBoardPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (boardMode !== "free") return;
-    if (freeTool === "move") return;
     const pt = getRelativeCoords(e);
-    if (freeTool === "marker") {
-      setStrokes((prev) => [
+    if (freeTool === "trap" && pendingAbility && selectedFreeToken) {
+      const newId = `tr-${Date.now()}`;
+      setFreeTraps((prev) => [
         ...prev,
         {
-          id: `mk-${Date.now()}`,
-          kind: "marker",
-          color: drawColor,
-          points: [pt],
-          markerLabel: markerType,
+          id: newId,
+          abilityId: pendingAbility.id,
+          abilityName: pendingAbility.name,
+          agent: selectedFreeToken.agent,
+          icon: pendingAbility.icon,
+          color: AGENT_COLORS[selectedFreeToken.agent] ?? "#00AEEF",
+          radiusNorm: pendingAbility.radiusNorm,
+          nx: pt.nx,
+          ny: pt.ny,
         },
       ]);
+      setSelectedTrapId(newId);
+      return;
+    }
+    if (freeTool !== "pen" && freeTool !== "arrow") {
+      setSelectedTrapId(null);
       return;
     }
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -214,29 +345,30 @@ export function ReplayAndFreeBoard({
   function handleBoardPointerMove(e: React.PointerEvent<HTMLDivElement>) {
     if (boardMode !== "free") return;
     const pt = getRelativeCoords(e);
-
     if (draggingTokenId) {
       setFreeTokens((prev) =>
         prev.map((tk) => (tk.id === draggingTokenId ? { ...tk, nx: pt.nx, ny: pt.ny } : tk))
       );
       return;
     }
-
+    if (draggingTrapId) {
+      setFreeTraps((prev) =>
+        prev.map((tr) => (tr.id === draggingTrapId ? { ...tr, nx: pt.nx, ny: pt.ny } : tr))
+      );
+      return;
+    }
     if (activeStroke) {
       setActiveStroke((prev) => {
         if (!prev) return null;
-        if (prev.kind === "arrow") {
-          return { ...prev, points: [prev.points[0], pt] };
-        }
+        if (prev.kind === "arrow") return { ...prev, points: [prev.points[0], pt] };
         return { ...prev, points: [...prev.points, pt] };
       });
     }
   }
 
   function handleBoardPointerUp() {
-    if (draggingTokenId) {
-      setDraggingTokenId(null);
-    }
+    setDraggingTokenId(null);
+    setDraggingTrapId(null);
     if (activeStroke) {
       setStrokes((prev) => [...prev, activeStroke]);
       setActiveStroke(null);
@@ -276,6 +408,7 @@ export function ReplayAndFreeBoard({
       setSecond(0);
       setPlaying(false);
       setSelectedPlayerId(null);
+      setSelectedAbility(null);
     } catch {
       setApiError(`Failed to stream round ${rnum} from ${API_BASE}.`);
     } finally {
@@ -295,17 +428,29 @@ export function ReplayAndFreeBoard({
     return out;
   }, [mapTransforms, displayMap]);
 
-  const bombPlanted =
-    boardMode === "replay" &&
-    activeReplay?.bombPlantedSec !== null &&
-    activeReplay?.bombPlantedSec !== undefined &&
-    second >= activeReplay.bombPlantedSec;
+  const bombStatus = React.useMemo(() => {
+    if (boardMode !== "replay" || !activeReplay) return null;
+    if (activeReplay.bombDefusedSec !== null && second >= activeReplay.bombDefusedSec) {
+      return { label: "SPIKE DEFUSED", color: "#14B8A6" };
+    }
+    if (activeReplay.bombExplodedSec !== null && second >= activeReplay.bombExplodedSec) {
+      return { label: "SPIKE DETONATED", color: "#FF4655" };
+    }
+    if (activeReplay.bombPlantedSec !== null && second >= activeReplay.bombPlantedSec) {
+      return { label: "SPIKE PLANTED", color: "#FF4655" };
+    }
+    return null;
+  }, [boardMode, activeReplay, second]);
 
   const selectedFreeToken = freeTokens.find((t) => t.id === selectedFreeTokenId) ?? freeTokens[0];
+  const selectedAgentAbilities = selectedFreeToken
+    ? FREE_MODE_AGENT_ABILITIES[selectedFreeToken.agent] ?? []
+    : [];
+  const teamPresetNames = React.useMemo(() => Object.keys(teamRosters).sort(), [teamRosters]);
 
   return (
     <div className="space-y-4">
-      {/* Top Mode Switcher: Replay vs Free Mode Coach Whiteboard */}
+      {/* Top Mode Switcher */}
       <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 bg-[#0F1923] p-1 rounded-sm border border-[rgba(236,232,225,0.12)]">
           <button
@@ -318,7 +463,7 @@ export function ReplayAndFreeBoard({
             }`}
           >
             <Play className="w-3.5 h-3.5" />
-            Round Replay (GRID Data)
+            Round Replay
           </button>
           <button
             type="button"
@@ -330,7 +475,7 @@ export function ReplayAndFreeBoard({
             }`}
           >
             <Hand className="w-3.5 h-3.5" />
-            Free Mode (Coach Whiteboard)
+            Free Mode (Coach Board)
           </button>
         </div>
 
@@ -350,6 +495,7 @@ export function ReplayAndFreeBoard({
                     setSecond(0);
                     setPlaying(false);
                     setSelectedPlayerId(null);
+                    setSelectedAbility(null);
                   }}
                   className={`px-2.5 py-1 text-xs font-mono-num rounded-sm border cursor-pointer ${
                     isCur
@@ -363,14 +509,28 @@ export function ReplayAndFreeBoard({
             })}
 
             {activeReplay && (
-              <button
-                type="button"
-                onClick={openSnapshotInFreeMode}
-                className="px-3 py-1 text-xs font-display uppercase rounded-sm bg-[#14B8A6] text-[#0F1923] font-bold flex items-center gap-1.5 cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                Freeze Into Free Mode
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowCommentary((v) => !v)}
+                  className={`px-3 py-1 text-xs font-display uppercase rounded-sm border flex items-center gap-1.5 cursor-pointer ${
+                    showCommentary
+                      ? "bg-[#F59E0B] border-[#F59E0B] text-[#0F1923] font-bold"
+                      : "bg-[#0F1923] border-[#F59E0B]/50 text-[#F59E0B]"
+                  }`}
+                >
+                  <Bot className="w-3.5 h-3.5" />
+                  AI Commentary
+                </button>
+                <button
+                  type="button"
+                  onClick={openSnapshotInFreeMode}
+                  className="px-3 py-1 text-xs font-display uppercase rounded-sm bg-[#14B8A6] text-[#0F1923] font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Open in Free Mode
+                </button>
+              </>
             )}
           </div>
         ) : (
@@ -398,114 +558,141 @@ export function ReplayAndFreeBoard({
               type="button"
               onClick={() => {
                 setFreeTokens(DEFAULT_FREE_TOKENS);
+                setFreeTraps([]);
                 setStrokes([]);
+                setSelectedTrapId(null);
               }}
               className="px-2.5 py-1.5 text-xs bg-[#0F1923] border border-[rgba(236,232,225,0.15)] text-[#8B97A4] hover:text-[#ECE8E1] rounded-sm flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Reset Board
+              Reset All
             </button>
           </div>
         )}
       </div>
 
-      {/* Free Mode Drawing Toolbar */}
+      {/* Free Mode Toolbar + Sentinel / Agent Ability Palette */}
       {boardMode === "free" && (
-        <div className="bg-[#16222F]/90 border border-[#00AEEF]/35 rounded-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <ToolBtn
-              active={freeTool === "move"}
-              onClick={() => setFreeTool("move")}
-              icon={<Move className="w-3.5 h-3.5" />}
-              label="Drag Agents"
-            />
-            <ToolBtn
-              active={freeTool === "arrow"}
-              onClick={() => setFreeTool("arrow")}
-              icon={<ArrowRight className="w-3.5 h-3.5" />}
-              label="Arrow"
-            />
-            <ToolBtn
-              active={freeTool === "pen"}
-              onClick={() => setFreeTool("pen")}
-              icon={<Pencil className="w-3.5 h-3.5" />}
-              label="Draw"
-            />
-            <ToolBtn
-              active={freeTool === "marker"}
-              onClick={() => setFreeTool("marker")}
-              icon={<Eraser className="w-3.5 h-3.5" />}
-              label="Drop Marker"
-            />
-
-            {freeTool === "marker" && (
-              <select
-                value={markerType}
-                onChange={(e) => setMarkerType(e.target.value)}
-                className="bg-[#0F1923] border border-[rgba(236,232,225,0.2)] text-xs px-2 py-1 rounded-sm text-[#ECE8E1]"
-              >
-                <option value="SMOKE">Smoke</option>
-                <option value="TRAP">Sentinel Trap</option>
-                <option value="RECON">Recon Scan</option>
-                <option value="SPIKE">Spike</option>
-              </select>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {["#FF4655", "#00AEEF", "#F59E0B", "#14B8A6"].map((col) => (
-              <button
-                key={col}
-                type="button"
-                aria-label={`Color ${col}`}
-                onClick={() => setDrawColor(col)}
-                style={{ backgroundColor: col }}
-                className={`w-5 h-5 rounded-full cursor-pointer ${
-                  drawColor === col ? "ring-2 ring-white scale-110" : "opacity-65"
-                }`}
+        <div className="bg-[#16222F]/90 border border-[#00AEEF]/35 rounded-sm p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <ToolBtn
+                active={freeTool === "move"}
+                onClick={() => setFreeTool("move")}
+                icon={<Move className="w-3.5 h-3.5" />}
+                label="Drag"
               />
-            ))}
-            <button
-              type="button"
-              onClick={() => setStrokes((prev) => prev.slice(0, -1))}
-              className="px-2 py-1 text-xs bg-[#0F1923] border border-[rgba(236,232,225,0.15)] text-[#ECE8E1] rounded-sm flex items-center gap-1 cursor-pointer"
-            >
-              <Undo2 className="w-3.5 h-3.5" />
-              Undo
-            </button>
-            <button
-              type="button"
-              onClick={() => setStrokes([])}
-              className="px-2 py-1 text-xs bg-[#0F1923] border border-[rgba(236,232,225,0.15)] text-[#FF4655] rounded-sm flex items-center gap-1 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              Clear Ink
-            </button>
+              <ToolBtn
+                active={freeTool === "arrow"}
+                onClick={() => setFreeTool("arrow")}
+                icon={<ArrowRight className="w-3.5 h-3.5" />}
+                label="Arrow"
+              />
+              <ToolBtn
+                active={freeTool === "pen"}
+                onClick={() => setFreeTool("pen")}
+                icon={<Pencil className="w-3.5 h-3.5" />}
+                label="Draw"
+              />
+              {selectedAgentAbilities.map((ab) => {
+                const active = freeTool === "trap" && pendingAbility?.id === ab.id;
+                return (
+                  <button
+                    key={ab.id}
+                    type="button"
+                    onClick={() => {
+                      setPendingAbility(ab);
+                      setFreeTool("trap");
+                    }}
+                    className={`px-2 py-1 text-xs rounded-sm border flex items-center gap-1.5 cursor-pointer ${
+                      active
+                        ? "bg-[#F59E0B] border-[#F59E0B] text-[#0F1923] font-bold"
+                        : "bg-[#0F1923] border-[rgba(236,232,225,0.16)] text-[#ECE8E1]"
+                    }`}
+                  >
+                    <img src={ab.icon} alt={ab.name} className="w-4 h-4 object-contain" />
+                    {ab.name}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {["#FF4655", "#00AEEF", "#F59E0B", "#14B8A6"].map((col) => (
+                <button
+                  key={col}
+                  type="button"
+                  aria-label={`Color ${col}`}
+                  onClick={() => setDrawColor(col)}
+                  style={{ backgroundColor: col }}
+                  className={`w-5 h-5 rounded-full cursor-pointer ${
+                    drawColor === col ? "ring-2 ring-white scale-110" : "opacity-65"
+                  }`}
+                />
+              ))}
+              {selectedTrapId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFreeTraps((prev) => prev.filter((t) => t.id !== selectedTrapId));
+                    setSelectedTrapId(null);
+                  }}
+                  className="px-2 py-1 text-xs bg-[#FF4655] text-[#ECE8E1] font-bold rounded-sm cursor-pointer"
+                >
+                  Delete Selected (Del)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setStrokes((prev) => prev.slice(0, -1))}
+                className="px-2 py-1 text-xs bg-[#0F1923] border border-[rgba(236,232,225,0.15)] text-[#ECE8E1] rounded-sm flex items-center gap-1 cursor-pointer"
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+                Undo
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFreeTraps([]);
+                  setSelectedTrapId(null);
+                }}
+                className="px-2 py-1 text-xs bg-[#0F1923] border border-[rgba(236,232,225,0.15)] text-[#F59E0B] rounded-sm cursor-pointer"
+              >
+                Clear Traps
+              </button>
+              <button
+                type="button"
+                onClick={() => setStrokes([])}
+                className="px-2 py-1 text-xs bg-[#0F1923] border border-[rgba(236,232,225,0.15)] text-[#FF4655] rounded-sm flex items-center gap-1 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Clear Ink
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Main Split: Real Map Board (Left) + Inspector / Roster / Coach Notes (Right) */}
+      {/* Main Split: True-Square Map Board + Side Inspector / Roster / Commentary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7 space-y-3">
+          {/* TRUE SQUARE LOCK */}
           <div
             ref={boardRef}
             onPointerDown={handleBoardPointerDown}
             onPointerMove={handleBoardPointerMove}
             onPointerUp={handleBoardPointerUp}
-            className={`relative w-full aspect-square max-h-[660px] bg-[#091118] border border-[rgba(236,232,225,0.15)] rounded-sm overflow-hidden select-none touch-none ${
+            className={`relative w-full max-w-[640px] aspect-square mx-auto bg-[#091118] border border-[rgba(236,232,225,0.15)] rounded-sm overflow-hidden select-none touch-none ${
               boardMode === "free" && freeTool !== "move" ? "cursor-crosshair" : ""
             }`}
           >
-            {/* Official Map Image */}
             <img
               src={getMapImageUrl(displayMap)}
               alt={`${displayMap} map`}
               draggable={false}
-              className="absolute inset-0 w-full h-full object-contain pointer-events-none opacity-90"
+              className="absolute inset-0 w-full h-full object-fill pointer-events-none opacity-92"
             />
 
-            {/* Callouts */}
             {showCallouts &&
               callouts.map((c) => (
                 <div
@@ -517,20 +704,30 @@ export function ReplayAndFreeBoard({
                 </div>
               ))}
 
-            {/* Top HUD Stamp */}
-            <div className="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
+            {/* Top HUD Badge + Spike Planted / Defused Status */}
+            <div className="absolute top-3 left-3 z-20 flex items-center gap-2 pointer-events-none">
               <span className="px-2.5 py-1 text-xs font-display uppercase bg-[#091118]/85 border border-[rgba(236,232,225,0.16)] text-[#ECE8E1] rounded-sm">
-                {displayMap} {boardMode === "replay" && activeReplay ? `· R${activeReplay.roundNumber} · T+${second}s` : "· FREE MODE"}
+                {displayMap}{" "}
+                {boardMode === "replay" && activeReplay
+                  ? `· R${activeReplay.roundNumber} · T+${second}s`
+                  : "· FREE MODE"}
               </span>
-              {bombPlanted && (
-                <span className="px-2 py-1 text-xs font-display uppercase bg-[#FF4655] text-[#ECE8E1] font-bold rounded-sm flex items-center gap-1 animate-pulse">
-                  <Bomb className="w-3.5 h-3.5" />
-                  SPIKE PLANTED
+              {bombStatus && (
+                <span
+                  style={{ backgroundColor: bombStatus.color }}
+                  className="px-2.5 py-1 text-xs font-display uppercase text-[#091118] font-bold rounded-sm flex items-center gap-1"
+                >
+                  {bombStatus.label.includes("DEFUSED") ? (
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  ) : (
+                    <Bomb className="w-3.5 h-3.5" />
+                  )}
+                  {bombStatus.label}
                 </span>
               )}
             </div>
 
-            {/* SVG Layer for Replay Ability Vectors + Whiteboard Drawings */}
+            {/* SVG Layer: Ability Travel, Red Activation Pulse, Shaded AoE, Shooting Tracers, Free Ink */}
             <svg viewBox="0 0 1000 1000" className="absolute inset-0 w-full h-full pointer-events-none z-10">
               <defs>
                 {["#FF4655", "#00AEEF", "#F59E0B", "#14B8A6"].map((col) => (
@@ -549,35 +746,127 @@ export function ReplayAndFreeBoard({
                 ))}
               </defs>
 
-              {/* Replay ability vectors */}
+              {/* Replay Mode: Active Ability Shaded AoE + Throw Trajectory + Red Activation Ring */}
               {boardMode === "replay" &&
                 activeAbilities.map((ab, idx) => {
-                  const st = CATEGORY_STYLE[ab.category] ?? { color: "#F59E0B" };
+                  const agColor = ab.isUltimate
+                    ? "#FACC15"
+                    : AGENT_COLORS[ab.agent] ?? (CATEGORY_STYLE[ab.category]?.color ?? "#00AEEF");
+                  const aoePx = Math.max(20, Math.min(100, (ab.aoeRadiusNorm ?? 0.04) * 1000));
+                  const cx = ab.castNx * 1000;
+                  const cy = ab.castNy * 1000;
+                  const px = ab.projNx * 1000;
+                  const py = ab.projNy * 1000;
+                  const isFlashOrStun = ab.category === "flash" || ab.category === "stall";
+
                   return (
-                    <g key={`rab-${idx}`}>
-                      <line
-                        x1={ab.castNx * 1000}
-                        y1={ab.castNy * 1000}
-                        x2={ab.projNx * 1000}
-                        y2={ab.projNy * 1000}
-                        stroke={st.color}
-                        strokeWidth="3"
-                        strokeDasharray="5 3"
-                      />
-                      <circle
-                        cx={ab.projNx * 1000}
-                        cy={ab.projNy * 1000}
-                        r={14}
-                        fill={st.color}
-                        fillOpacity="0.28"
-                        stroke={st.color}
-                        strokeWidth="2"
-                      />
+                    <g key={`rab-svg-${idx}`}>
+                      {ab.aoeShape === "corridor" ? (
+                        <line
+                          x1={cx}
+                          y1={cy}
+                          x2={px}
+                          y2={py}
+                          stroke={agColor}
+                          strokeWidth={aoePx * 0.85}
+                          strokeOpacity={0.22}
+                          strokeLinecap="round"
+                        />
+                      ) : (
+                        <circle
+                          cx={px}
+                          cy={py}
+                          r={aoePx}
+                          fill={agColor}
+                          fillOpacity={0.2}
+                          stroke={agColor}
+                          strokeOpacity={0.55}
+                          strokeWidth={ab.isUltimate ? 3 : 1.5}
+                        />
+                      )}
+                      {Math.hypot(px - cx, py - cy) > 12 && (
+                        <line
+                          x1={cx}
+                          y1={cy}
+                          x2={px}
+                          y2={py}
+                          stroke={agColor}
+                          strokeWidth="2.5"
+                          strokeDasharray="5 3"
+                        />
+                      )}
+                      {/* Red Activation Pulse at flash/stun activation */}
+                      {isFlashOrStun && second - ab.t <= 1.5 && (
+                        <circle
+                          cx={px}
+                          cy={py}
+                          r={22}
+                          fill="none"
+                          stroke="#FF4655"
+                          strokeWidth="3.5"
+                        />
+                      )}
                     </g>
                   );
                 })}
 
-              {/* Whiteboard Arrows & Pen Strokes */}
+              {/* Replay Mode: Shooting Tracers & Hitbox HP Loss */}
+              {boardMode === "replay" &&
+                activeShots.map((sh, idx) => {
+                  if (
+                    sh.shooterNx === null ||
+                    sh.shooterNy === null ||
+                    sh.victimNx === null ||
+                    sh.victimNy === null
+                  )
+                    return null;
+                  const isHs = sh.hitbox === "head";
+                  const sx = sh.shooterNx * 1000;
+                  const sy = sh.shooterNy * 1000;
+                  const vx = sh.victimNx * 1000;
+                  const vy = sh.victimNy * 1000;
+                  return (
+                    <g key={`shot-${idx}`}>
+                      <line
+                        x1={sx}
+                        y1={sy}
+                        x2={vx}
+                        y2={vy}
+                        stroke={isHs ? "#FACC15" : "#ECE8E1"}
+                        strokeWidth={isHs ? 3 : 1.8}
+                        strokeOpacity="0.85"
+                      />
+                      <text
+                        x={vx}
+                        y={vy - 24}
+                        textAnchor="middle"
+                        fill={isHs ? "#FACC15" : "#FF4655"}
+                        fontSize="14"
+                        fontWeight="800"
+                      >
+                        -{sh.damage} {isHs ? "HEAD" : sh.hitbox.toUpperCase()}
+                      </text>
+                    </g>
+                  );
+                })}
+
+              {/* Free Mode Trap Coverage Rings */}
+              {boardMode === "free" &&
+                freeTraps.map((tr) => (
+                  <circle
+                    key={`ring-${tr.id}`}
+                    cx={tr.nx * 1000}
+                    cy={tr.ny * 1000}
+                    r={tr.radiusNorm * 1000}
+                    fill={tr.color}
+                    fillOpacity={selectedTrapId === tr.id ? 0.3 : 0.16}
+                    stroke={tr.color}
+                    strokeWidth={selectedTrapId === tr.id ? 2.5 : 1.5}
+                    strokeDasharray="4 3"
+                  />
+                ))}
+
+              {/* Free Mode Whiteboard Ink & Arrows */}
               {boardMode === "free" &&
                 [...strokes, ...(activeStroke ? [activeStroke] : [])].map((st) => {
                   if (st.kind === "arrow" && st.points.length >= 2) {
@@ -613,44 +902,51 @@ export function ReplayAndFreeBoard({
                       />
                     );
                   }
-                  if (st.kind === "marker" && st.points[0]) {
-                    const p = st.points[0];
-                    return (
-                      <g key={st.id}>
-                        <circle
-                          cx={p.nx * 1000}
-                          cy={p.ny * 1000}
-                          r={26}
-                          fill={st.color}
-                          fillOpacity="0.24"
-                          stroke={st.color}
-                          strokeWidth="2.5"
-                          strokeDasharray="4 3"
-                        />
-                        <text
-                          x={p.nx * 1000}
-                          y={p.ny * 1000 + 1}
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                          fill="#ECE8E1"
-                          fontSize="12"
-                          fontWeight="800"
-                        >
-                          {st.markerLabel}
-                        </text>
-                      </g>
-                    );
-                  }
                   return null;
                 })}
             </svg>
 
-            {/* Replay Mode: 10 Real Agent Face Tokens */}
+            {/* Replay Mode: Clickable Active Ability Icons (expire when done, gold for Ult!) */}
+            {boardMode === "replay" &&
+              activeAbilities.map((ab, idx) => {
+                const icon =
+                  getAbilityIconUrl(ab.abilityId, ab.agent, abilityManifest) ??
+                  getAgentIconUrl(ab.agent);
+                const agColor = ab.isUltimate
+                  ? "#FACC15"
+                  : AGENT_COLORS[ab.agent] ?? "#00AEEF";
+                const progress = Math.min(1, Math.max(0.2, (second - ab.t + 0.5) / 1.0));
+                const curX = ab.castNx + (ab.projNx - ab.castNx) * progress;
+                const curY = ab.castNy + (ab.projNy - ab.castNy) * progress;
+                const isSel = selectedAbility === ab;
+                return (
+                  <button
+                    key={`ab-icon-${idx}`}
+                    type="button"
+                    onClick={() => setSelectedAbility(isSel ? null : ab)}
+                    title={`${ab.abilityName} (${ab.playerName}) — Click to see affected players`}
+                    style={{
+                      left: `${curX * 100}%`,
+                      top: `${curY * 100}%`,
+                      borderColor: isSel ? "#FFFFFF" : agColor,
+                      boxShadow: ab.isUltimate ? "0 0 12px rgba(250,204,21,0.85)" : undefined,
+                    }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full border-2 bg-[#091118]/95 p-1 transition-all cursor-pointer ${
+                      isSel ? "scale-125 ring-2 ring-white" : "hover:scale-115"
+                    }`}
+                  >
+                    <img src={icon} alt={ab.abilityName} className="w-full h-full object-contain" />
+                  </button>
+                );
+              })}
+
+            {/* Replay Mode: 10 Real Agent Face Tokens + Big `*` Star on Confirmed Affected Players */}
             {boardMode === "replay" &&
               players.map((p) => {
                 const isAtk = p.side === "attacker";
                 const ring = isAtk ? "#FF4655" : "#00AEEF";
                 const isSel = inspectedPlayer?.playerId === p.playerId;
+                const affectedList = affectedPlayerReasons.get(p.playerId);
                 return (
                   <button
                     key={p.playerId}
@@ -659,7 +955,7 @@ export function ReplayAndFreeBoard({
                     style={{
                       left: `${p.nx * 100}%`,
                       top: `${p.ny * 100}%`,
-                      borderColor: isSel ? "#ECE8E1" : ring,
+                      borderColor: isSel ? "#FFFFFF" : ring,
                     }}
                     className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 rounded-full border-2 bg-[#091118] transition-all cursor-pointer ${
                       p.alive ? "w-9 h-9 shadow-lg" : "w-7 h-7 opacity-40 grayscale"
@@ -671,12 +967,49 @@ export function ReplayAndFreeBoard({
                       draggable={false}
                       className="w-full h-full rounded-full object-cover"
                     />
+                    {affectedList && affectedList.length > 0 && (
+                      <span
+                        title={affectedList.join(" | ")}
+                        className="absolute -top-3 -right-2 text-[#FACC15] text-xl font-extrabold drop-shadow pointer-events-none"
+                      >
+                        ★
+                      </span>
+                    )}
                     <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 px-1 bg-[#091118]/85 text-[9px] font-mono-num text-[#ECE8E1] rounded whitespace-nowrap pointer-events-none">
                       {p.name}
                     </span>
                   </button>
                 );
               })}
+
+            {/* Free Mode: Draggable Traps / Sentinel Abilities */}
+            {boardMode === "free" &&
+              freeTraps.map((tr) => (
+                <div
+                  key={tr.id}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    setSelectedTrapId(tr.id);
+                    if (freeTool === "move") setDraggingTrapId(tr.id);
+                  }}
+                  style={{
+                    left: `${tr.nx * 100}%`,
+                    top: `${tr.ny * 100}%`,
+                    borderColor: selectedTrapId === tr.id ? "#FFFFFF" : tr.color,
+                  }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full border-2 bg-[#091118]/95 p-1 cursor-grab active:cursor-grabbing shadow-lg"
+                >
+                  <img
+                    src={tr.icon}
+                    alt={tr.abilityName}
+                    draggable={false}
+                    className="w-full h-full object-contain pointer-events-none"
+                  />
+                  <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 px-1 bg-[#091118]/90 text-[9px] font-mono-num text-[#ECE8E1] rounded whitespace-nowrap pointer-events-none">
+                    {tr.abilityName}
+                  </span>
+                </div>
+              ))}
 
             {/* Free Mode: 10 Draggable Real Agent Face Tokens */}
             {boardMode === "free" &&
@@ -690,15 +1023,18 @@ export function ReplayAndFreeBoard({
                       if (freeTool !== "move") return;
                       e.stopPropagation();
                       setSelectedFreeTokenId(tk.id);
+                      setSelectedTrapId(null);
                       setDraggingTokenId(tk.id);
                     }}
                     style={{
                       left: `${tk.nx * 100}%`,
                       top: `${tk.ny * 100}%`,
-                      borderColor: isSel ? "#ECE8E1" : ring,
+                      borderColor: isSel ? "#FFFFFF" : ring,
                     }}
                     className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full border-2 bg-[#091118] shadow-xl select-none ${
-                      freeTool === "move" ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"
+                      freeTool === "move"
+                        ? "cursor-grab active:cursor-grabbing"
+                        : "pointer-events-none"
                     } ${isSel ? "ring-2 ring-white scale-110 z-30" : ""}`}
                   >
                     <img
@@ -715,9 +1051,9 @@ export function ReplayAndFreeBoard({
               })}
           </div>
 
-          {/* Replay Timeline Controls OR Live 857-Series Loader */}
+          {/* Replay Timeline Controls + Cascading Comp/Match/Round Loader */}
           {boardMode === "replay" && activeReplay && (
-            <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-3 space-y-2.5">
+            <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-3 space-y-2.5 max-w-[640px] mx-auto">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-1.5">
                   <button
@@ -781,17 +1117,34 @@ export function ReplayAndFreeBoard({
                 </div>
               </div>
 
-              {/* Stream any of the 857 matches */}
+              {/* Cascading Comp -> Match # -> Map -> Round # */}
               <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[rgba(236,232,225,0.08)]">
                 <Radio className="w-3.5 h-3.5 text-[#00AEEF]" />
                 <select
+                  aria-label="Competition"
+                  value={compFilter}
+                  onChange={(e) => {
+                    setCompFilter(e.target.value);
+                    setSeriesGames([]);
+                  }}
+                  className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2 py-1 rounded-sm text-[#ECE8E1] max-w-[175px]"
+                >
+                  <option value="all">All Competitions</option>
+                  {comps.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Match Number"
                   value={selectedSeriesId}
                   onChange={(e) => setSelectedSeriesId(e.target.value)}
-                  className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2 py-1 rounded-sm text-[#ECE8E1] flex-1 min-w-[200px]"
+                  className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2 py-1 rounded-sm text-[#ECE8E1] flex-1 min-w-[180px]"
                 >
-                  {catalogMatches.slice(0, 120).map((m) => (
+                  {compMatches.slice(0, 120).map((m, idx) => (
                     <option key={m.seriesId} value={m.seriesId}>
-                      [{m.year}] {m.teams} (#{m.seriesId})
+                      M{idx + 1}: {m.teams} ({m.scheduledStart.slice(5, 10)})
                     </option>
                   ))}
                 </select>
@@ -801,7 +1154,7 @@ export function ReplayAndFreeBoard({
                   onClick={() => fetchSeriesGames(selectedSeriesId)}
                   className="px-2.5 py-1 text-xs font-display uppercase bg-[#0F1923] border border-[#00AEEF] text-[#00AEEF] rounded-sm cursor-pointer"
                 >
-                  {apiLoading ? "Loading..." : "Load Live Match"}
+                  {apiLoading ? "..." : "Load Match"}
                 </button>
                 {seriesGames.length > 0 && (
                   <>
@@ -810,9 +1163,9 @@ export function ReplayAndFreeBoard({
                       onChange={(e) => setSelectedGameId(e.target.value)}
                       className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2 py-1 rounded-sm text-[#ECE8E1]"
                     >
-                      {seriesGames.map((g) => (
+                      {seriesGames.map((g, gi) => (
                         <option key={g.gameId} value={g.gameId}>
-                          {g.map.toUpperCase()}
+                          G{gi + 1}: {g.map.toUpperCase()}
                         </option>
                       ))}
                     </select>
@@ -821,18 +1174,20 @@ export function ReplayAndFreeBoard({
                       onChange={(e) => setSelectedRound(Number(e.target.value))}
                       className="bg-[#0F1923] border border-[rgba(236,232,225,0.16)] text-xs px-2 py-1 rounded-sm text-[#ECE8E1]"
                     >
-                      {(seriesGames.find((g) => g.gameId === selectedGameId)?.rounds ?? []).map((r) => (
-                        <option key={r.roundNumber} value={r.roundNumber}>
-                          R{r.roundNumber}
-                        </option>
-                      ))}
+                      {(seriesGames.find((g) => g.gameId === selectedGameId)?.rounds ?? []).map(
+                        (r) => (
+                          <option key={r.roundNumber} value={r.roundNumber}>
+                            Round {r.roundNumber}
+                          </option>
+                        )
+                      )}
                     </select>
                     <button
                       type="button"
                       onClick={() => loadLiveRound(selectedSeriesId, selectedGameId, selectedRound)}
                       className="px-2.5 py-1 text-xs font-display uppercase bg-[#14B8A6] text-[#0F1923] font-bold rounded-sm cursor-pointer"
                     >
-                      Play
+                      Go
                     </button>
                   </>
                 )}
@@ -842,10 +1197,101 @@ export function ReplayAndFreeBoard({
           )}
         </div>
 
-        {/* Right Side Panel: Player Inspector (Replay) OR Token & Notes Panel (Free Mode) */}
+        {/* Right Panel */}
         <div className="lg:col-span-5 space-y-4">
           {boardMode === "replay" ? (
             <>
+              {/* Clicked Ability Impact Card */}
+              {selectedAbility && (
+                <div className="bg-[#16222F] border border-[#FACC15]/60 rounded-sm p-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <img
+                        src={
+                          getAbilityIconUrl(
+                            selectedAbility.abilityId,
+                            selectedAbility.agent,
+                            abilityManifest
+                          ) ?? getAgentIconUrl(selectedAbility.agent)
+                        }
+                        alt={selectedAbility.abilityName}
+                        className="w-8 h-8 rounded-full border border-[#FACC15] p-1 bg-[#0F1923]"
+                      />
+                      <div>
+                        <div className="text-sm font-display uppercase font-bold text-[#FACC15]">
+                          {selectedAbility.abilityName} {selectedAbility.isUltimate ? "(ULTIMATE)" : ""}
+                        </div>
+                        <div className="text-xs text-[#8B97A4]">
+                          Cast by {selectedAbility.playerName} ({formatAgentName(selectedAbility.agent)}) @{" "}
+                          {selectedAbility.callout}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedAbility(null)}
+                      className="text-xs text-[#8B97A4] hover:text-[#ECE8E1] cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="text-xs bg-[#0F1923] p-2.5 rounded-sm">
+                    {selectedAbility.affectedPlayers && selectedAbility.affectedPlayers.length > 0 ? (
+                      <div className="space-y-1">
+                        <span className="text-[10px] font-display uppercase text-[#14B8A6] block">
+                          Confirmed Affected Players (★):
+                        </span>
+                        {selectedAbility.affectedPlayers.map((ap, i) => (
+                          <div key={i} className="flex justify-between text-[#ECE8E1] font-mono-num">
+                            <span>
+                              {ap.playerName} ({ap.side.toUpperCase()})
+                            </span>
+                            <span className="text-[#FACC15]">{ap.reason}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-[#8B97A4]">
+                        No damage or kill-assist events linked to this cast in GRID (purely zoning / info).
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* AI Round & Player Commentary Drawer */}
+              {showCommentary && roundCommentary && (
+                <div className="bg-[#16222F] border border-[#F59E0B]/50 rounded-sm p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-display uppercase tracking-widest text-[#F59E0B] flex items-center gap-1.5">
+                      <Bot className="w-4 h-4" />
+                      AI Round & Player Analyst
+                    </h3>
+                    <span className="text-[11px] font-mono-num text-[#8B97A4]">
+                      {roundCommentary.headline}
+                    </span>
+                  </div>
+
+                  {roundCommentary.playerVerdict && (
+                    <div className="bg-[#0F1923] border-l-2 border-[#00AEEF] p-2.5 text-xs text-[#ECE8E1] leading-relaxed">
+                      {roundCommentary.playerVerdict}
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                    {roundCommentary.timeline.map((line, idx) => (
+                      <div key={idx} className="text-xs flex gap-2 text-[#ECE8E1]/90">
+                        <span className="font-mono-num text-[#00AEEF] shrink-0">
+                          T+{line.t}s
+                        </span>
+                        <span>{line.text}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Player Telemetry + Hitbox Damage Card */}
               <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 space-y-3">
                 {inspectedPlayer ? (
                   <>
@@ -877,7 +1323,6 @@ export function ReplayAndFreeBoard({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] text-[#8B97A4] mr-1">Weapons:</span>
                       {inspectedPlayer.weapons.map((w) => (
                         <span
                           key={w}
@@ -891,6 +1336,28 @@ export function ReplayAndFreeBoard({
                         </span>
                       ))}
                     </div>
+
+                    {/* Hitbox & HP Damage Log */}
+                    {(playerDamageLog.dealt.length > 0 || playerDamageLog.taken.length > 0) && (
+                      <div className="bg-[#0F1923] p-2.5 rounded-sm space-y-1.5 text-[11px] font-mono-num">
+                        <span className="text-[10px] font-display uppercase text-[#8B97A4] flex items-center gap-1">
+                          <Crosshair className="w-3 h-3 text-[#FF4655]" />
+                          Hitbox & HP Combat Log (up to T+{second}s)
+                        </span>
+                        {playerDamageLog.dealt.map((d, i) => (
+                          <div key={`dl-${i}`} className="text-[#14B8A6]">
+                            T+{Math.round(d.t)}s: Hit {d.victimName} in{" "}
+                            <strong>{d.hitbox.toUpperCase()}</strong> (-{d.damage} HP, {d.source})
+                          </div>
+                        ))}
+                        {playerDamageLog.taken.map((d, i) => (
+                          <div key={`tk-${i}`} className="text-[#FF4655]">
+                            T+{Math.round(d.t)}s: Took -{d.damage} HP ({d.hitbox.toUpperCase()}) from{" "}
+                            {d.shooterName} ({d.source})
+                          </div>
+                        ))}
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-2 gap-1.5 font-mono-num text-[11px]">
                       {inspectedPlayer.abilities.map((ab) => (
@@ -907,7 +1374,7 @@ export function ReplayAndFreeBoard({
                 ) : (
                   <div className="text-xs text-[#8B97A4] flex items-center gap-2">
                     <User className="w-4 h-4" />
-                    Click any agent face on the map to inspect HP, weapon, shield, and credits.
+                    Click any agent face on the map to inspect HP, weapon, hitbox hits, and credits.
                   </div>
                 )}
               </div>
@@ -948,27 +1415,59 @@ export function ReplayAndFreeBoard({
                     );
                   })}
                 </div>
-                {recentKills.length > 0 && (
-                  <div className="pt-2 border-t border-[rgba(236,232,225,0.08)] space-y-1 text-[11px] font-mono-num">
-                    {recentKills.map((k, idx) => (
-                      <div key={idx} className="flex justify-between text-[#8B97A4]">
-                        <span>
-                          <strong className="text-[#00AEEF]">{k.killerName}</strong> [{k.killerWeapon}] →{" "}
-                          <strong className="text-[#FF4655]">{k.victimName}</strong>
-                        </span>
-                        <span>T+{Math.round(k.t)}s</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             </>
           ) : (
-            /* Free Mode Side Controls: Swap Any Agent Face + Coach Notes */
+            /* Free Mode Right Panel: Team Presets, Player Names, Swap Agent & Place Traps */
             <div className="space-y-4">
-              <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 space-y-3">
-                <h3 className="text-xs font-display uppercase tracking-widest text-[#00AEEF]">
-                  1. Select Player Token & Drag on Map
+              {/* Team Presets */}
+              <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 space-y-2.5">
+                <h3 className="text-xs font-display uppercase tracking-widest text-[#00AEEF] flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Load Team Rosters (e.g. Cloud9 vs Sentinels)
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <span className="text-[10px] font-display uppercase text-[#FF4655] block mb-1">
+                      Attack Team
+                    </span>
+                    <select
+                      value={atkTeamPreset}
+                      onChange={(e) => applyTeamPreset("attacker", e.target.value)}
+                      className="w-full bg-[#0F1923] border border-[rgba(236,232,225,0.18)] text-xs px-2 py-1.5 rounded-sm text-[#ECE8E1]"
+                    >
+                      <option value="custom">Custom Attack Roster</option>
+                      {teamPresetNames.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-display uppercase text-[#00AEEF] block mb-1">
+                      Defense Team
+                    </span>
+                    <select
+                      value={defTeamPreset}
+                      onChange={(e) => applyTeamPreset("defender", e.target.value)}
+                      className="w-full bg-[#0F1923] border border-[rgba(236,232,225,0.18)] text-xs px-2 py-1.5 rounded-sm text-[#ECE8E1]"
+                    >
+                      <option value="custom">Custom Defense Roster</option>
+                      {teamPresetNames.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* 10 Player Slots (Touch Sentinel -> Use Ability Bar Above to Drop Traps) */}
+              <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 space-y-2.5">
+                <h3 className="text-xs font-display uppercase tracking-widest text-[#ECE8E1]">
+                  Select Player (Drag on Map · Click Ability Above to Place Trap)
                 </h3>
                 <div className="grid grid-cols-2 gap-1.5">
                   {freeTokens.map((tk) => (
@@ -986,9 +1485,7 @@ export function ReplayAndFreeBoard({
                         src={getAgentIconUrl(tk.agent)}
                         alt={tk.agent}
                         className="w-6 h-6 rounded-full border shrink-0"
-                        style={{
-                          borderColor: tk.side === "attacker" ? "#FF4655" : "#00AEEF",
-                        }}
+                        style={{ borderColor: tk.side === "attacker" ? "#FF4655" : "#00AEEF" }}
                       />
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-[#ECE8E1] truncate">
@@ -1005,10 +1502,20 @@ export function ReplayAndFreeBoard({
 
               {selectedFreeToken && (
                 <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-display uppercase tracking-widest text-[#ECE8E1]">
-                      2. Swap Agent for {selectedFreeToken.label}
-                    </h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      aria-label="Edit Player Name"
+                      value={selectedFreeToken.label}
+                      onChange={(e) =>
+                        setFreeTokens((prev) =>
+                          prev.map((t) =>
+                            t.id === selectedFreeToken.id ? { ...t, label: e.target.value } : t
+                          )
+                        )
+                      }
+                      className="bg-[#0F1923] border border-[rgba(236,232,225,0.2)] px-2.5 py-1 text-xs text-[#ECE8E1] rounded-sm w-40"
+                    />
                     <button
                       type="button"
                       onClick={() =>
@@ -1020,9 +1527,9 @@ export function ReplayAndFreeBoard({
                           )
                         )
                       }
-                      className="px-2 py-0.5 text-[10px] font-display uppercase bg-[#0F1923] border border-[rgba(236,232,225,0.2)] text-[#ECE8E1] rounded-sm cursor-pointer"
+                      className="px-2.5 py-1 text-[10px] font-display uppercase bg-[#0F1923] border border-[rgba(236,232,225,0.2)] text-[#ECE8E1] rounded-sm cursor-pointer"
                     >
-                      Flip Side ({selectedFreeToken.side.toUpperCase()})
+                      Side: {selectedFreeToken.side.toUpperCase()}
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1054,19 +1561,6 @@ export function ReplayAndFreeBoard({
                   </div>
                 </div>
               )}
-
-              <div className="bg-[#16222F] border border-[rgba(236,232,225,0.14)] rounded-sm p-4 space-y-2">
-                <h3 className="text-xs font-display uppercase tracking-widest text-[#ECE8E1]">
-                  3. Coach Review Notes (What Went Wrong / Right)
-                </h3>
-                <textarea
-                  rows={3}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Write talking points for players (e.g., Omen hold Market instead of peeking Mid at 0:18)..."
-                  className="w-full bg-[#0F1923] border border-[rgba(236,232,225,0.16)] rounded-sm p-2.5 text-xs text-[#ECE8E1] focus:outline-none focus:border-[#00AEEF]"
-                />
-              </div>
             </div>
           )}
         </div>

@@ -80,6 +80,15 @@ def normalize_point(
     )
 
 
+def scale_cm_to_norm(map_name: str, cm: float) -> float:
+    """Convert an in-game distance (cm) to normalized [0, 1] minimap radius."""
+    key = map_name.strip().lower()
+    tr = load_map_transforms().get(key)
+    if tr and tr.get("xMultiplier"):
+        return round(abs(float(tr["xMultiplier"])) * cm, 4)
+    return round(cm / 13000.0, 4)
+
+
 def project_aim_point(
     map_name: str,
     x: float,
