@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Award, Crosshair, Crown, Shield, Swords } from "lucide-react";
-import { AGENT_COLORS, formatAgentName, getAgentIconUrl } from "@/lib/assets";
+import { AGENT_COLORS, formatAgentName, getAgentIconUrl, getWeaponIconUrl } from "@/lib/assets";
 import type { PlayerStat, TeamStat, WeaponMastery, WeaponRecord } from "@/lib/types";
 
 interface StatsViewProps {
@@ -10,6 +10,8 @@ interface StatsViewProps {
   playerStats: PlayerStat[];
   weaponRecords: WeaponRecord[];
   weaponMastery: WeaponMastery[];
+  weaponManifest: Record<string, string>;
+  onInspectPlayer?: (playerName: string) => void;
 }
 
 export function StatsView({
@@ -17,6 +19,8 @@ export function StatsView({
   playerStats,
   weaponRecords,
   weaponMastery,
+  weaponManifest,
+  onInspectPlayer,
 }: StatsViewProps) {
   const [subTab, setSubTab] = React.useState<"players" | "agents" | "weapons">("players");
   const [selectedGun, setSelectedGun] = React.useState<string>("all");
@@ -300,9 +304,11 @@ export function StatsView({
           {playerBoard.slice(0, 24).map((p) => {
             const col = AGENT_COLORS[p.mainAgent] ?? "#00AEEF";
             return (
-              <div
+              <button
                 key={`${p.teamName}-${p.playerName}`}
-                className="bg-[#16222F] border border-[rgba(236,232,225,0.13)] rounded-sm p-4 space-y-3"
+                type="button"
+                onClick={() => onInspectPlayer?.(p.playerName)}
+                className="text-left bg-[#16222F] hover:bg-[#1B2A3B] border border-[rgba(236,232,225,0.13)] hover:border-[#00AEEF]/60 rounded-md p-4 space-y-3 transition cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
@@ -366,7 +372,10 @@ export function StatsView({
                       ))}
                   </div>
                 </div>
-              </div>
+                <div className="text-[10px] font-display uppercase tracking-wider text-[#00AEEF]">
+                  Click to open full Player Dossier →
+                </div>
+              </button>
             );
           })}
         </div>
@@ -453,12 +462,13 @@ export function StatsView({
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {gunAggregated.bestCards.slice(0, 15).map((b) => {
                 const active = selectedGun === b.weapon;
+                const wImg = getWeaponIconUrl(b.weapon, weaponManifest);
                 return (
                   <button
                     key={b.weapon}
                     type="button"
                     onClick={() => setSelectedGun(active ? "all" : b.weapon)}
-                    className={`text-left p-3 rounded-sm border transition cursor-pointer space-y-2 ${
+                    className={`text-left p-3 rounded-md border transition cursor-pointer space-y-2 ${
                       active
                         ? "bg-[#FF4655]/15 border-[#FF4655]"
                         : "bg-[#16222F] border-[rgba(236,232,225,0.13)] hover:border-[rgba(236,232,225,0.3)]"
@@ -469,9 +479,18 @@ export function StatsView({
                         {b.weapon}
                       </span>
                       <span className="text-[10px] font-mono-num text-[#F59E0B] flex items-center gap-0.5">
-                        <Crown className="w-3 h-3" /> BEST
+                        <Crown className="w-3 h-3" /> #1
                       </span>
                     </div>
+                    {wImg && (
+                      <div className="h-9 bg-[#0B131B]/70 rounded-sm flex items-center justify-center p-1.5">
+                        <img
+                          src={wImg}
+                          alt={b.weapon}
+                          className="max-h-7 w-auto object-contain opacity-95"
+                        />
+                      </div>
+                    )}
                     <div className="flex items-center gap-2">
                       <img
                         src={getAgentIconUrl(b.agent)}

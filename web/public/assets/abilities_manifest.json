@@ -1770,5 +1770,829 @@
       "slot": "Grenade",
       "icon": "/assets/abilities/kay-o_frag-ment.png"
     }
+  },
+  "byAgent": {
+    "gekko": [
+      {
+        "id": "wingman",
+        "name": "Wingman",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/gekko_wingman.png"
+      },
+      {
+        "id": "dizzy",
+        "name": "Dizzy",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/gekko_dizzy.png"
+      },
+      {
+        "id": "mosh-pit",
+        "name": "Mosh Pit",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/gekko_mosh-pit.png"
+      },
+      {
+        "id": "thrash",
+        "name": "Thrash",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/gekko_thrash.png"
+      }
+    ],
+    "fade": [
+      {
+        "id": "seize",
+        "name": "Seize",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/fade_seize.png"
+      },
+      {
+        "id": "haunt",
+        "name": "Haunt",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/fade_haunt.png"
+      },
+      {
+        "id": "prowler",
+        "name": "Prowler",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/fade_prowler.png"
+      },
+      {
+        "id": "nightfall",
+        "name": "Nightfall",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/fade_nightfall.png"
+      }
+    ],
+    "breach": [
+      {
+        "id": "flashpoint",
+        "name": "Flashpoint",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/breach_flashpoint.png"
+      },
+      {
+        "id": "fault-line",
+        "name": "Fault Line",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/breach_fault-line.png"
+      },
+      {
+        "id": "aftershock",
+        "name": "Aftershock",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/breach_aftershock.png"
+      },
+      {
+        "id": "rolling-thunder",
+        "name": "Rolling Thunder",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/breach_rolling-thunder.png"
+      }
+    ],
+    "deadlock": [
+      {
+        "id": "sonic-sensor",
+        "name": "Sonic Sensor",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/deadlock_sonic-sensor.png"
+      },
+      {
+        "id": "gravnet",
+        "name": "GravNet",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/deadlock_gravnet.png"
+      },
+      {
+        "id": "barrier-mesh",
+        "name": "Barrier Mesh",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/deadlock_barrier-mesh.png"
+      },
+      {
+        "id": "annihilation",
+        "name": "Annihilation",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/deadlock_annihilation.png"
+      }
+    ],
+    "tejo": [
+      {
+        "id": "special-delivery",
+        "name": "Special Delivery",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/tejo_special-delivery.png"
+      },
+      {
+        "id": "guided-salvo",
+        "name": "Guided Salvo",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/tejo_guided-salvo.png"
+      },
+      {
+        "id": "stealth-drone",
+        "name": "Stealth Drone",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/tejo_stealth-drone.png"
+      },
+      {
+        "id": "armageddon",
+        "name": "Armageddon",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/tejo_armageddon.png"
+      }
+    ],
+    "raze": [
+      {
+        "id": "blast-pack",
+        "name": "Blast Pack",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/raze_blast-pack.png"
+      },
+      {
+        "id": "paint-shells",
+        "name": "Paint Shells",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/raze_paint-shells.png"
+      },
+      {
+        "id": "boom-bot",
+        "name": "Boom Bot",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/raze_boom-bot.png"
+      },
+      {
+        "id": "showstopper",
+        "name": "Showstopper",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/raze_showstopper.png"
+      }
+    ],
+    "chamber": [
+      {
+        "id": "headhunter",
+        "name": "Headhunter",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/chamber_headhunter.png"
+      },
+      {
+        "id": "rendezvous",
+        "name": "Rendezvous",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/chamber_rendezvous.png"
+      },
+      {
+        "id": "trademark",
+        "name": "Trademark",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/chamber_trademark.png"
+      },
+      {
+        "id": "tour-de-force",
+        "name": "Tour De Force",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/chamber_tour-de-force.png"
+      }
+    ],
+    "kay/o": [
+      {
+        "id": "flash-drive",
+        "name": "FLASH/drive",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/kay-o_flash-drive.png"
+      },
+      {
+        "id": "zero-point",
+        "name": "ZERO/point",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/kay-o_zero-point.png"
+      },
+      {
+        "id": "frag-ment",
+        "name": "FRAG/ment",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/kay-o_frag-ment.png"
+      },
+      {
+        "id": "null-cmd",
+        "name": "NULL/cmd",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/kay-o_null-cmd.png"
+      }
+    ],
+    "skye": [
+      {
+        "id": "trailblazer",
+        "name": "Trailblazer",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/skye_trailblazer.png"
+      },
+      {
+        "id": "guiding-light",
+        "name": "Guiding Light",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/skye_guiding-light.png"
+      },
+      {
+        "id": "regrowth",
+        "name": "Regrowth",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/skye_regrowth.png"
+      },
+      {
+        "id": "seekers",
+        "name": "Seekers",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/skye_seekers.png"
+      }
+    ],
+    "cypher": [
+      {
+        "id": "cyber-cage",
+        "name": "Cyber Cage",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/cypher_cyber-cage.png"
+      },
+      {
+        "id": "spycam",
+        "name": "Spycam",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/cypher_spycam.png"
+      },
+      {
+        "id": "trapwire",
+        "name": "Trapwire",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/cypher_trapwire.png"
+      },
+      {
+        "id": "neural-theft",
+        "name": "Neural Theft",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/cypher_neural-theft.png"
+      }
+    ],
+    "sova": [
+      {
+        "id": "shock-bolt",
+        "name": "Shock Bolt",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/sova_shock-bolt.png"
+      },
+      {
+        "id": "recon-bolt",
+        "name": "Recon Bolt",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/sova_recon-bolt.png"
+      },
+      {
+        "id": "owl-drone",
+        "name": "Owl Drone",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/sova_owl-drone.png"
+      },
+      {
+        "id": "hunter-s-fury",
+        "name": "Hunter's Fury",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/sova_hunter-s-fury.png"
+      }
+    ],
+    "miks": [
+      {
+        "id": "harmonize",
+        "name": "Harmonize",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/miks_harmonize.png"
+      },
+      {
+        "id": "waveform",
+        "name": "Waveform",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/miks_waveform.png"
+      },
+      {
+        "id": "m-pulse",
+        "name": "M-pulse",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/miks_m-pulse.png"
+      },
+      {
+        "id": "bassquake",
+        "name": "Bassquake",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/miks_bassquake.png"
+      }
+    ],
+    "killjoy": [
+      {
+        "id": "alarmbot",
+        "name": "ALARMBOT",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/killjoy_alarmbot.png"
+      },
+      {
+        "id": "turret",
+        "name": "TURRET",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/killjoy_turret.png"
+      },
+      {
+        "id": "nanoswarm",
+        "name": "Nanoswarm",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/killjoy_nanoswarm.png"
+      },
+      {
+        "id": "lockdown",
+        "name": "Lockdown",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/killjoy_lockdown.png"
+      }
+    ],
+    "harbor": [
+      {
+        "id": "high-tide",
+        "name": "High Tide",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/harbor_high-tide.png"
+      },
+      {
+        "id": "cove",
+        "name": "Cove",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/harbor_cove.png"
+      },
+      {
+        "id": "storm-surge",
+        "name": "Storm Surge",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/harbor_storm-surge.png"
+      },
+      {
+        "id": "reckoning",
+        "name": "Reckoning",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/harbor_reckoning.png"
+      }
+    ],
+    "vyse": [
+      {
+        "id": "shear",
+        "name": "Shear",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/vyse_shear.png"
+      },
+      {
+        "id": "arc-rose",
+        "name": "Arc Rose",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/vyse_arc-rose.png"
+      },
+      {
+        "id": "razorvine",
+        "name": "Razorvine",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/vyse_razorvine.png"
+      },
+      {
+        "id": "steel-garden",
+        "name": "Steel Garden",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/vyse_steel-garden.png"
+      }
+    ],
+    "viper": [
+      {
+        "id": "poison-cloud",
+        "name": "Poison Cloud",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/viper_poison-cloud.png"
+      },
+      {
+        "id": "toxic-screen",
+        "name": "Toxic Screen",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/viper_toxic-screen.png"
+      },
+      {
+        "id": "snake-bite",
+        "name": "Snake Bite",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/viper_snake-bite.png"
+      },
+      {
+        "id": "viper-s-pit",
+        "name": "Viper's Pit",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/viper_viper-s-pit.png"
+      }
+    ],
+    "hush": [
+      {
+        "id": "flashbulb",
+        "name": "Flashbulb",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/hush_flashbulb.png"
+      },
+      {
+        "id": "displacement",
+        "name": "Displacement",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/hush_displacement.png"
+      },
+      {
+        "id": "flow",
+        "name": "Flow",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/hush_flow.png"
+      },
+      {
+        "id": "suspension",
+        "name": "Suspension",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/hush_suspension.png"
+      },
+      {
+        "id": "telekinesis",
+        "name": "Telekinesis",
+        "slot": "Passive",
+        "icon": "/assets/abilities/hush_telekinesis.png"
+      }
+    ],
+    "phoenix": [
+      {
+        "id": "hot-hands",
+        "name": "Hot Hands",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/phoenix_hot-hands.png"
+      },
+      {
+        "id": "curveball",
+        "name": "Curveball",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/phoenix_curveball.png"
+      },
+      {
+        "id": "blaze",
+        "name": "Blaze",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/phoenix_blaze.png"
+      },
+      {
+        "id": "run-it-back",
+        "name": "Run it Back",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/phoenix_run-it-back.png"
+      }
+    ],
+    "veto": [
+      {
+        "id": "chokehold",
+        "name": "Chokehold",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/veto_chokehold.png"
+      },
+      {
+        "id": "interceptor",
+        "name": "Interceptor",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/veto_interceptor.png"
+      },
+      {
+        "id": "crosscut",
+        "name": "Crosscut",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/veto_crosscut.png"
+      },
+      {
+        "id": "evolution",
+        "name": "Evolution",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/veto_evolution.png"
+      }
+    ],
+    "astra": [
+      {
+        "id": "nova-pulse",
+        "name": "Nova Pulse",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/astra_nova-pulse.png"
+      },
+      {
+        "id": "nebula",
+        "name": "Nebula",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/astra_nebula.png"
+      },
+      {
+        "id": "gravity-well",
+        "name": "Gravity Well",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/astra_gravity-well.png"
+      },
+      {
+        "id": "cosmic-divide",
+        "name": "Cosmic Divide",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/astra_cosmic-divide.png"
+      },
+      {
+        "id": "astral-form",
+        "name": "Astral Form",
+        "slot": "Passive",
+        "icon": "/assets/abilities/astra_astral-form.png"
+      }
+    ],
+    "brimstone": [
+      {
+        "id": "incendiary",
+        "name": "Incendiary",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/brimstone_incendiary.png"
+      },
+      {
+        "id": "sky-smoke",
+        "name": "Sky Smoke",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/brimstone_sky-smoke.png"
+      },
+      {
+        "id": "stim-beacon",
+        "name": "Stim Beacon",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/brimstone_stim-beacon.png"
+      },
+      {
+        "id": "orbital-strike",
+        "name": "Orbital Strike",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/brimstone_orbital-strike.png"
+      }
+    ],
+    "iso": [
+      {
+        "id": "undercut",
+        "name": "Undercut",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/iso_undercut.png"
+      },
+      {
+        "id": "double-tap",
+        "name": "Double Tap",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/iso_double-tap.png"
+      },
+      {
+        "id": "contingency",
+        "name": "Contingency",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/iso_contingency.png"
+      },
+      {
+        "id": "kill-contract",
+        "name": "Kill Contract",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/iso_kill-contract.png"
+      }
+    ],
+    "clove": [
+      {
+        "id": "meddle",
+        "name": "Meddle",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/clove_meddle.png"
+      },
+      {
+        "id": "ruse",
+        "name": "Ruse",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/clove_ruse.png"
+      },
+      {
+        "id": "pick-me-up",
+        "name": "Pick-me-up",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/clove_pick-me-up.png"
+      },
+      {
+        "id": "not-dead-yet",
+        "name": "Not Dead Yet",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/clove_not-dead-yet.png"
+      }
+    ],
+    "neon": [
+      {
+        "id": "relay-bolt",
+        "name": "Relay Bolt",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/neon_relay-bolt.png"
+      },
+      {
+        "id": "high-gear",
+        "name": "High Gear",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/neon_high-gear.png"
+      },
+      {
+        "id": "fast-lane",
+        "name": "Fast Lane",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/neon_fast-lane.png"
+      },
+      {
+        "id": "overdrive",
+        "name": "Overdrive",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/neon_overdrive.png"
+      }
+    ],
+    "yoru": [
+      {
+        "id": "blindside",
+        "name": "BLINDSIDE",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/yoru_blindside.png"
+      },
+      {
+        "id": "gatecrash",
+        "name": "GATECRASH",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/yoru_gatecrash.png"
+      },
+      {
+        "id": "fakeout",
+        "name": "FAKEOUT",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/yoru_fakeout.png"
+      },
+      {
+        "id": "dimensional-drift",
+        "name": "DIMENSIONAL DRIFT",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/yoru_dimensional-drift.png"
+      }
+    ],
+    "waylay": [
+      {
+        "id": "lightspeed",
+        "name": "Lightspeed",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/waylay_lightspeed.png"
+      },
+      {
+        "id": "refract",
+        "name": "Refract",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/waylay_refract.png"
+      },
+      {
+        "id": "saturate",
+        "name": "Saturate",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/waylay_saturate.png"
+      },
+      {
+        "id": "convergent-paths",
+        "name": "Convergent Paths",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/waylay_convergent-paths.png"
+      }
+    ],
+    "sage": [
+      {
+        "id": "slow-orb",
+        "name": "Slow Orb",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/sage_slow-orb.png"
+      },
+      {
+        "id": "healing-orb",
+        "name": "Healing Orb",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/sage_healing-orb.png"
+      },
+      {
+        "id": "barrier-orb",
+        "name": "Barrier Orb",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/sage_barrier-orb.png"
+      },
+      {
+        "id": "resurrection",
+        "name": "Resurrection",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/sage_resurrection.png"
+      }
+    ],
+    "reyna": [
+      {
+        "id": "devour",
+        "name": "Devour",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/reyna_devour.png"
+      },
+      {
+        "id": "dismiss",
+        "name": "Dismiss",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/reyna_dismiss.png"
+      },
+      {
+        "id": "leer",
+        "name": "Leer",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/reyna_leer.png"
+      },
+      {
+        "id": "empress",
+        "name": "Empress",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/reyna_empress.png"
+      }
+    ],
+    "omen": [
+      {
+        "id": "paranoia",
+        "name": "Paranoia",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/omen_paranoia.png"
+      },
+      {
+        "id": "dark-cover",
+        "name": "Dark Cover",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/omen_dark-cover.png"
+      },
+      {
+        "id": "shrouded-step",
+        "name": "Shrouded Step",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/omen_shrouded-step.png"
+      },
+      {
+        "id": "from-the-shadows",
+        "name": "From the Shadows",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/omen_from-the-shadows.png"
+      }
+    ],
+    "jett": [
+      {
+        "id": "updraft",
+        "name": "Updraft",
+        "slot": "Ability1",
+        "icon": "/assets/abilities/jett_updraft.png"
+      },
+      {
+        "id": "tailwind",
+        "name": "Tailwind",
+        "slot": "Ability2",
+        "icon": "/assets/abilities/jett_tailwind.png"
+      },
+      {
+        "id": "cloudburst",
+        "name": "Cloudburst",
+        "slot": "Grenade",
+        "icon": "/assets/abilities/jett_cloudburst.png"
+      },
+      {
+        "id": "blade-storm",
+        "name": "Blade Storm",
+        "slot": "Ultimate",
+        "icon": "/assets/abilities/jett_blade-storm.png"
+      },
+      {
+        "id": "drift",
+        "name": "Drift",
+        "slot": "Passive",
+        "icon": "/assets/abilities/jett_drift.png"
+      }
+    ]
+  },
+  "weapons": {
+    "odin": "/assets/weapons/odin.png",
+    "ares": "/assets/weapons/ares.png",
+    "vandal": "/assets/weapons/vandal.png",
+    "warden": "/assets/weapons/warden.png",
+    "bulldog": "/assets/weapons/bulldog.png",
+    "phantom": "/assets/weapons/phantom.png",
+    "judge": "/assets/weapons/judge.png",
+    "bucky": "/assets/weapons/bucky.png",
+    "frenzy": "/assets/weapons/frenzy.png",
+    "classic": "/assets/weapons/classic.png",
+    "bandit": "/assets/weapons/bandit.png",
+    "ghost": "/assets/weapons/ghost.png",
+    "sheriff": "/assets/weapons/sheriff.png",
+    "shorty": "/assets/weapons/shorty.png",
+    "operator": "/assets/weapons/operator.png",
+    "guardian": "/assets/weapons/guardian.png",
+    "outlaw": "/assets/weapons/outlaw.png",
+    "marshal": "/assets/weapons/marshal.png",
+    "spectre": "/assets/weapons/spectre.png",
+    "stinger": "/assets/weapons/stinger.png",
+    "melee": "/assets/weapons/melee.png",
+    "knife": "/assets/weapons/melee.png"
   }
 }
